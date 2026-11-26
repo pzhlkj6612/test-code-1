@@ -1,4 +1,5 @@
 name: CI
+run-name: ${{ github.event_name == 'workflow_dispatch' && inputs.version != '' && format('CI (version {0})', inputs.version) || '' }}
 
 on:
   push:

@@ -1,4 +1,11 @@
 {
+  "Workspace Boards": "工作区开发板",
+  "Boards: Open Folder...": "开发板：打开文件夹...",
+  "Select Boards": "选择开发板",
+  "Board: {0}": "开发板：{0}",
+  "Boards: {0} +{1}": "开发板：{0} +{1}",
+  "Change workspace boards (selected: {0})": "更改工作区开发板（已选择：{0}）",
+  "Select workspace boards (none selected)": "选择工作区开发板（尚未选择）",
   "Open a workspace folder before selecting boards.": "请先打开工作区文件夹，再选择开发板。",
   "Automatic board switching requires RuyiSDK IDE. Manage workspace extensions in the Extensions view instead.": "自动切换开发板需要 RuyiSDK IDE。请在“扩展”视图中管理工作区扩展。",
   "Select workspace boards, or clear all to disable their extensions": "选择工作区开发板，或清空选择以禁用对应扩展",

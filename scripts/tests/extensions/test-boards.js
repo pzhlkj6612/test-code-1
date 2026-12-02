@@ -15,10 +15,26 @@ const enable = 'workbench.extensions.enableExtensionInWorkspace'
 const disable = 'workbench.extensions.disableExtensionInWorkspace'
 const ids = ['kendryte747.canmv-vscode', 'ms-pyright.pyright']
 
-function fixture() {
-  const f = { selection: [], events: [], picks: 0, commands: [enable, disable], pick: items => items, result: () => ({ requiresRestart: false }) }
+function fixture(selection = [], workspaceFolders = [{}]) {
+  const f = { selection, events: [], picks: 0, commands: [enable, disable], pick: items => items, result: () => ({ requiresRestart: false }) }
+  const status = {
+    show() {
+      this.visible = true
+    },
+    dispose() {},
+  }
   const api = {
-    workspace: { workspaceFolders: [{}] },
+    StatusBarAlignment: { Left: 1, Right: 2 },
+    workspace: {
+      workspaceFolders,
+      onDidChangeWorkspaceFolders(fn) {
+        f.setFolders = (folders) => {
+          this.workspaceFolders = folders
+          fn()
+        }
+        return { dispose() {} }
+      },
+    },
     commands: {
       registerCommand(id, fn) {
         assert.equal(id, 'ruyi.board.switch')
@@ -32,6 +48,11 @@ function fixture() {
       },
     },
     window: {
+      createStatusBarItem(id, alignment) {
+        assert.ok(id)
+        assert.equal(alignment, api.StatusBarAlignment.Left)
+        return status
+      },
       showQuickPick(items, options) {
         f.picks++
         assert.equal(options.canPickMany, true)
@@ -40,9 +61,9 @@ function fixture() {
       showInformationMessage: msg => f.events.push(['info', msg]),
       showErrorMessage: msg => f.events.push(['error', msg]),
     },
-    l10n: { t: (text, value) => {
+    l10n: { t: (text, ...values) => {
       assert.ok(zh[text], `Missing translation: ${text}`)
-      return text.replace('{0}', value)
+      return text.replace(/\{(\d+)\}/g, (_, index) => values[index])
     } },
   }
   const mod = { exports: {} }
@@ -50,8 +71,9 @@ function fixture() {
     assert.equal(id, 'vscode')
     return api
   })
+  const subscriptions = []
   mod.exports.activate({
-    subscriptions: [],
+    subscriptions,
     workspaceState: {
       get(key) {
         assert.equal(key, 'ruyi.board.selection')
@@ -64,7 +86,8 @@ function fixture() {
       },
     },
   })
-  return Object.assign(f, { workspace: api.workspace, extensionDelta: mod.exports.extensionDelta })
+  assert.ok(subscriptions.includes(status))
+  return Object.assign(f, { status, extensionDelta: mod.exports.extensionDelta })
 }
 
 test('standalone command has English and zh-cn manifest strings', () => {
@@ -86,10 +109,24 @@ test('board groups retain shared dependencies and deduplicate commands', () => {
   })
 })
 
+test('startup shows the saved board before the picker is opened', () => {
+  assert.ok(manifest.activationEvents.includes('onStartupFinished'))
+  const f = fixture(['retired-board', 'canmv-k230'])
+  assert.equal(f.status.visible, true)
+  assert.equal(f.status.command, 'ruyi.board.switch')
+  assert.match(f.status.text, /Board: CanMV K230/)
+  assert.match(f.status.tooltip, /CanMV K230/)
+  assert.deepEqual(f.status.accessibilityInformation, { label: f.status.tooltip, role: 'button' })
+  assert.equal(f.picks, 0)
+  assert.deepEqual(f.events, [])
+})
+
 test('select, reopen and clear, preserving state across a canceled final restart response', async () => {
   const f = fixture()
+  assert.match(f.status.text, /Select Boards/)
   await f.run()
   assert.deepEqual(f.events.splice(0), [['persist', ['canmv-k230']], [enable, ids, false]])
+  assert.match(f.status.text, /Board: CanMV K230/)
   f.pick = ([board]) => {
     assert.equal(board.label, 'CanMV K230')
     assert.equal(board.picked, true)
@@ -104,13 +141,18 @@ test('select, reopen and clear, preserving state across a canceled final restart
   await f.run()
   assert.deepEqual(f.events, [['persist', []], [disable, ids, false], [disable, ids, true]])
   assert.deepEqual(f.selection, [])
+  assert.match(f.status.text, /Select Boards/)
 })
 
 test('empty window and missing commands leave workspace untouched', async () => {
-  const f = fixture()
-  f.workspace.workspaceFolders = undefined
+  const f = fixture([], [])
+  assert.equal(f.status.visible, true)
+  assert.match(f.status.text, /Open Folder/)
+  assert.equal(f.status.command, 'vscode.openFolder')
   await f.run()
-  f.workspace.workspaceFolders = [{}]
+  f.setFolders([{}])
+  assert.match(f.status.text, /Select Boards/)
+  assert.equal(f.status.command, 'ruyi.board.switch')
   f.commands = [enable]
   await f.run()
   assert.equal(f.picks, 0)
@@ -118,7 +160,7 @@ test('empty window and missing commands leave workspace untouched', async () => 
 })
 
 test('overlapping calls open one picker; cancel releases the guard without mutations', async () => {
-  const f = fixture()
+  const f = fixture(['canmv-k230'])
   const pending = Promise.withResolvers()
   f.pick = () => pending.promise
   const first = f.run()
@@ -127,6 +169,7 @@ test('overlapping calls open one picker; cancel releases the guard without mutat
   pending.resolve(undefined)
   await first
   assert.deepEqual(f.events, [])
+  assert.match(f.status.text, /Board: CanMV K230/)
   await f.run()
   assert.equal(f.picks, 2)
 })
@@ -142,6 +185,7 @@ for (const finalRestart of [false, true]) {
     }
     await f.run()
     assert.deepEqual(f.selection, [])
+    assert.match(f.status.text, /Select Boards/)
     assert.match(f.events.at(-1)[1], /Board switch failed: .*command failed/)
     f.events.length = 0
     f.result = () => ({ requiresRestart: false })

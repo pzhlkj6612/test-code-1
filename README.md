@@ -24,7 +24,9 @@ The editor and most built-in features come from VSCodium. Some secondary UI text
 
 ## Board extensions
 
-Open a workspace folder and run **Ruyi: Select Workspace Boards** from the Command Palette. Select **CanMV K230** to enable CanMV and Pyright in this workspace, or clear the selection to disable them. The picker ships as the IDE's [Workspace Boards extension](extensions/boards), independently of the upstream RuyiSDK manager VSIX.
+Click **Select Boards** on the left side of the status bar. In an empty window, click **Boards: Open Folder...** first. Selecting **CanMV K230** enables CanMV and Pyright for this workspace and changes the status bar label to **Board: CanMV K230**. Click the label to change or clear the selection. If multiple boards are selected, the label shows the first board and a count of the others; hover to see all their names.
+
+The same picker is available from the Command Palette as **Ruyi: Select Workspace Boards**. It ships as the IDE's [Workspace Boards extension](extensions/boards), independently of the upstream RuyiSDK manager VSIX.
 
 Set `"defaultDisabled": true` on a bundled extension in [config/release.json](config/release.json) to start it disabled in each fresh profile. The IDE applies this default once per ID, before activation. An upgrade initializes newly listed IDs without undoing earlier choices. These extensions remain installed but are excluded from automatic extension updates. CanMV and its Pyright dependency use this policy; the RuyiSDK management extension does not.
 

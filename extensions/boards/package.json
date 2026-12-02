@@ -1,0 +1,16 @@
+{
+  "name": "workspace-boards",
+  "displayName": "%displayName%",
+  "description": "%description%",
+  "version": "1.0.0",
+  "publisher": "ruyisdk-ide",
+  "license": "Apache-2.0",
+  "private": true,
+  "engines": { "vscode": "^1.88.0" },
+  "categories": ["Other"],
+  "main": "./extension.js",
+  "l10n": "./l10n",
+  "contributes": {
+    "commands": [{ "command": "ruyi.board.switch", "category": "Ruyi", "title": "%switchTitle%" }]
+  }
+}

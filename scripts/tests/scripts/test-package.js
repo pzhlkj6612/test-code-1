@@ -20,7 +20,7 @@ const {
 const { createArchive } = require('../../release/package')
 const { sha256 } = require('../../release/utils')
 const {
-  validateExtensions, patchSeries, isPatched, extensionAsset, verifyExtension, installExtensions,
+  validateExtensions, defaultDisabledExtensions, patchSeries, isPatched, extensionAsset, verifyExtension, installExtensions,
 } = require('../../release/package-extensions')
 const { RUYI_DIR, patchProduct, replaceLauncher, installRuyi, overlay, rebrand } = require('../../release/package-branding')
 const { RUYI_PATH_MODULE, RUYI_PATH_SOURCE } = require('../../release/patch-startup-default')
@@ -28,6 +28,8 @@ const { OUT_DIR: ICONS_DIR, generateIcons } = require('../../release/generate-ic
 const { validateReleaseRequest, check, verifyArtifacts, releaseNotes } = require('../../release/release')
 const { download, clone } = require('../../release/prepare-inputs')
 const config = require('../../../config/release.json')
+const { defaultDisabledFixture } = require('./test-default-disabled')
+const { enablementCommandsFixture } = require('./test-enablement-commands')
 const metadata = require('../../../config/product-overrides.json')
 
 const RELEASE_DIR = path.resolve(__dirname, '../../release')
@@ -56,6 +58,13 @@ test('pinned resources and extension resource references are provider-neutral', 
   assert.equal(validateResources().length, 12)
   assert.equal(validateRuyi().version, config.ruyi.version)
   const [source, prebuilt] = config.extensions
+  for (const defaultDisabled of [true, false, undefined]) {
+    assert.doesNotThrow(() => validateExtensions([{ ...prebuilt, defaultDisabled }]))
+  }
+  for (const defaultDisabled of ['true', 1, null]) {
+    assert.throws(() => validateExtensions([{ ...prebuilt, defaultDisabled }]), /boolean defaultDisabled/)
+  }
+  assert.deepEqual(defaultDisabledExtensions([source, { ...source, id: source.id.toUpperCase() }, prebuilt]), [source.id])
   assert.equal(resourceById(source.resource).type, 'git')
   assert.match(extensionAsset(source), new RegExp(resourceById(source.resource).commit))
   assert.equal(resourceById(prebuilt.resource).type, 'file')
@@ -272,7 +281,7 @@ test('checksum files must contain one valid hash for the requested asset', () =>
 
 test('product identity is isolated without losing licenses, remote downloads or extension updates', () => {
   const product = {
-    builtInExtensionsEnabledWithAutoUpdates: ['existing', 'RuyiSDK.ruyisdk-vscode-extension'],
+    builtInExtensionsEnabledWithAutoUpdates: ['existing', 'RuyiSDK.ruyisdk-vscode-extension', 'MS-PYRIGHT.Pyright'],
     updateUrl: 'https://upstream.invalid/update',
     win32x64AppId: 'upstream-installer-id',
     win32arm64UserAppId: 'upstream-user-installer-id',
@@ -292,7 +301,8 @@ test('product identity is isolated without losing licenses, remote downloads or 
   assert.equal(result.serverDownloadUrlTemplate, 'https://upstream.invalid/server')
   assert.deepEqual(result.checksums, { file: 'hash' })
   assert.deepEqual(result.builtInExtensionsEnabledWithAutoUpdates,
-    ['existing', 'RuyiSDK.ruyisdk-vscode-extension', 'ms-pyright.pyright'])
+    ['existing', 'RuyiSDK.ruyisdk-vscode-extension'])
+  assert.deepEqual(result.defaultDisabledExtensions, ['kendryte747.canmv-vscode', 'ms-pyright.pyright'])
   assert.throws(() => patchProduct({}), /Expected builtInExtensions/)
 })
 
@@ -412,7 +422,8 @@ test('shared overlay patches integrity and bundles the home launcher for all pla
     for (const name of iconNames) {
       fs.writeFileSync(path.join(app, 'out/media', name), '<svg>upstream logo</svg>')
     }
-    const source = '"workbench.startupEditor":{type:"string",default:"welcomePage"};let t=i.version;i.target?t=`${t} (${i.target} setup)`:i.darwinUniversalAssetId&&(t=`${t} (Universal)`)'
+    const source = '"workbench.startupEditor":{type:"string",default:"welcomePage"};let t=i.version;i.target?t=`${t} (${i.target} setup)`:i.darwinUniversalAssetId&&(t=`${t} (Universal)`);'
+      + defaultDisabledFixture + enablementCommandsFixture
     const bootstrap = 'globalThis._VSCODE_FILE_ROOT=import.meta.dirname;var D=void 0;'
     const main = `${bootstrap}function NI(t,$){delete $.XDG_RUNTIME_DIR,t.trace("getUnixShellEnvironment#result",$)}`
     const workbench = 'vs/workbench/workbench.desktop.main.js'
@@ -431,6 +442,8 @@ test('shared overlay patches integrity and bundles the home launcher for all pla
     assert.notEqual(product.checksums[workbench], hash)
     const patchedWorkbench = fs.readFileSync(path.join(app, 'out', workbench), 'utf8')
     assert.match(patchedWorkbench, /default:"none"/)
+    assert.match(patchedWorkbench, /ruyisdk\.defaultDisabledExtensionsInitialized/)
+    assert.equal(product.checksums[workbench], crypto.createHash('sha256').update(patchedWorkbench).digest('base64').replace(/=+$/, ''))
     assert.ok(patchedWorkbench.includes(`\`${config.releaseVersion} (VSCodium \${i.version})\``))
     assert.equal(
       fs.readFileSync(path.join(app, 'out', RUYI_PATH_MODULE), 'utf8'),
@@ -441,6 +454,10 @@ test('shared overlay patches integrity and bundles the home launcher for all pla
     }
     assert.equal(JSON.parse(fs.readFileSync(path.join(app, 'package.json'), 'utf8')).name, 'RuyiSDK IDE')
     assert.ok(fs.existsSync(path.join(app, 'extensions/ruyisdk-ide.home-launcher/extension.js')))
+    const boardsRoot = path.join(app, 'extensions/ruyisdk-ide.workspace-boards')
+    const boards = JSON.parse(fs.readFileSync(path.join(boardsRoot, 'package.json'), 'utf8'))
+    assert.ok(boards.contributes.commands.some(({ command }) => command === 'ruyi.board.switch'))
+    assert.ok(fs.statSync(path.join(boardsRoot, boards.main)).isFile())
     const themeRoot = path.join(app, 'extensions/ruyisdk-ide.ruyisdk-theme')
     const themeExtension = JSON.parse(fs.readFileSync(path.join(themeRoot, 'package.json'), 'utf8'))
     assert.equal(themeExtension.contributes.configurationDefaults['workbench.colorTheme'], 'RuyiSDK Dark')

@@ -15,6 +15,8 @@ const {
 } = require('../../release/patch-startup-default')
 const { RUYI_DIR } = require('../../release/package-branding')
 const config = require('../../../config/release.json')
+const { defaultDisabledFixture } = require('../scripts/test-default-disabled')
+const { enablementCommandsFixture } = require('../scripts/test-enablement-commands')
 
 const launcher = path.resolve(__dirname, '../../../extensions/launcher')
 
@@ -194,7 +196,8 @@ test('patched bootstrap exposes only the dedicated ruyi directory across spawns 
 
 function installation(root) {
   const workbench = 'vs/workbench/workbench.desktop.main.js'
-  const source = '"workbench.startupEditor":{type:"string",default:"welcomePage"};let t=i.version;i.target?t=`${t} (${i.target} setup)`:i.darwinUniversalAssetId&&(t=`${t} (Universal)`)'
+  const source = '"workbench.startupEditor":{type:"string",default:"welcomePage"};let t=i.version;i.target?t=`${t} (${i.target} setup)`:i.darwinUniversalAssetId&&(t=`${t} (Universal)`);'
+    + defaultDisabledFixture + enablementCommandsFixture
   const bootstrap = 'globalThis._VSCODE_FILE_ROOT=import.meta.dirname;var D=void 0;'
   const main = `${bootstrap}function NI(t,$){delete $.XDG_RUNTIME_DIR,t.trace("getUnixShellEnvironment#result",$)}`
   fs.mkdirSync(path.join(root, 'out/vs/workbench'), { recursive: true })

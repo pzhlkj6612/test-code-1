@@ -5,7 +5,7 @@
   "main": "index.js",
   "scripts": {
     "lint": "eslint . ../extensions",
-    "test": "node --test tests/scripts/test-package.js tests/scripts/test-cli.js tests/extensions/test-launcher.js"
+    "test": "node --test \"tests/scripts/test-*.js\" \"tests/extensions/test-*.js\""
   },
   "keywords": [],
   "author": "",

@@ -123,6 +123,7 @@
   "extensions": [
     {
       "id": "kendryte747.canmv-vscode",
+      "defaultDisabled": true,
       "version": "0.9.10",
       "source": "build",
       "resource": "canmv-source",
@@ -136,6 +137,7 @@
     },
     {
       "id": "ms-pyright.pyright",
+      "defaultDisabled": true,
       "version": "1.1.414",
       "source": "prebuilt",
       "resource": "pyright-extension"

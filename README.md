@@ -22,6 +22,29 @@ RuyiSDK IDE is a lightweight downstream overlay of [VSCodium](https://github.com
 
 The editor and most built-in features come from VSCodium. Some secondary UI text may still refer to VS Code or VSCodium; fully replacing it requires a source-build patch.
 
+## Board extensions
+
+Open a workspace folder and run **Ruyi: Select Workspace Boards** from the Command Palette. Select **CanMV K230** to enable CanMV and Pyright in this workspace, or clear the selection to disable them. The picker ships as the IDE's [Workspace Boards extension](extensions/boards), independently of the upstream RuyiSDK manager VSIX.
+
+Set `"defaultDisabled": true` on a bundled extension in [config/release.json](config/release.json) to start it disabled in each fresh profile. The IDE applies this default once per ID, before activation. An upgrade initializes newly listed IDs without undoing earlier choices. These extensions remain installed but are excluded from automatic extension updates. CanMV and its Pyright dependency use this policy; the RuyiSDK management extension does not.
+
+Extensions can call these commands with `vscode.commands.executeCommand(command, extensionIdOrIds, options?)`:
+
+| Command | Scope |
+| --- | --- |
+| `workbench.extensions.enableExtension` | Enable in the profile |
+| `workbench.extensions.disableExtension` | Disable in the profile |
+| `workbench.extensions.enableExtensionInWorkspace` | Enable only in the current workspace |
+| `workbench.extensions.disableExtensionInWorkspace` | Disable only in the current workspace |
+
+Pass an installed extension ID or a nonempty array of IDs. Matching is case-insensitive. Empty inputs, unknown IDs, and workspace requests from an empty window are errors. A global command updates the profile and clears the current workspace's override, not overrides in other workspaces. Other windows see the updated profile state, but an already-active extension there may need a restart in that window.
+
+The result is `{ changed: string[], requiresRestart: boolean }`. `changed` includes dependencies changed by the workbench. The default `{ restartExtensionHost: false }` persists the change without explicitly restarting the host; `{ restartExtensionHost: true }` asks the workbench to apply pending runtime changes when needed.
+
+When switching boards, persist the selection first. Compute the difference between the old and new **unions** of extension IDs, including shared dependencies. Disable removed IDs, then enable added IDs; skip empty lists. Pass `restartExtensionHost: true` only on the final nonempty call so the workbench can apply pending additions and removals together. If static UI contributions remain, prompt for a window reload instead. Do not silently fall back to profile-wide changes in an empty window.
+
+A restart can cancel the caller's command response even when the switch succeeds. If you need confirmation before restarting, use `restartExtensionHost: false` for every state change, record the results, then repeat the final command with `true` if any result requires a restart. Do not undo confirmed changes if that last response is canceled.
+
 ## Build and download
 
 CI packages the following architectures:

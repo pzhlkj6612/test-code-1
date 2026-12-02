@@ -6,6 +6,8 @@ const path = require('node:path')
 const crypto = require('node:crypto')
 const { createProgram, runCli } = require('./cli')
 const { config, validateVersion } = require('./package-utils')
+const { patchDefaultDisabledExtensions } = require('./patch-default-disabled')
+const { patchExtensionEnablementCommands } = require('./patch-enablement-commands')
 
 const WORKBENCH = 'vs/workbench/workbench.desktop.main.js'
 const RUYI_PATH_MODULE = 'ruyisdk-ruyi-path.mjs'
@@ -65,7 +67,8 @@ function patchShellEnvRuyiPath(source) {
 }
 
 const BUNDLES = [
-  [WORKBENCH, source => patchAboutVersion(patchStartupDefault(source))],
+  [WORKBENCH, source => [patchStartupDefault, patchAboutVersion, patchDefaultDisabledExtensions,
+    patchExtensionEnablementCommands].reduce((bundle, patch) => patch(bundle), source)],
   ['bootstrap-fork.js', patchRuyiPath],
   ['cli.js', patchRuyiPath],
   ['main.js', source => patchShellEnvRuyiPath(patchRuyiPath(source))],
@@ -111,5 +114,6 @@ if (require.main === module) {
 module.exports = {
   RUYI_PATH_MODULE, RUYI_PATH_SOURCE,
   patchStartupDefault, patchAboutVersion, patchRuyiPath, patchShellEnvRuyiPath,
+  patchDefaultDisabledExtensions, patchExtensionEnablementCommands,
   patchInstallation, parseArguments, main,
 }

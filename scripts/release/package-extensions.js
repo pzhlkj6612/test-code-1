@@ -25,6 +25,9 @@ function validateExtensions(extensions = config.extensions) {
       throw new Error(`Duplicate extension id: ${extension.id}`)
     }
     ids.add(id)
+    if (extension.defaultDisabled !== undefined && typeof extension.defaultDisabled !== 'boolean') {
+      throw new Error(`Expected boolean defaultDisabled for extension ${extension.id}`)
+    }
     if (!['build', 'prebuilt'].includes(extension.source)) {
       throw new Error(`Invalid extension source: ${extension.source}`)
     }
@@ -42,6 +45,10 @@ function validateExtensions(extensions = config.extensions) {
     }
   }
   return extensions
+}
+
+function defaultDisabledExtensions(extensions = config.extensions) {
+  return [...new Set(extensions.filter(entry => entry.defaultDisabled === true).map(entry => entry.id.toLowerCase()))]
 }
 
 // Quilt-style series: patches/<extension id>/series lists NNNN-name.patch files in apply order.
@@ -204,5 +211,5 @@ function installExtensions(appRoot, build, target, cache = path.join(ROOT, '.cac
 }
 
 module.exports = {
-  validateExtensions, patchSeries, isPatched, extensionAsset, verifyExtension, prepareExtensions, installExtensions,
+  validateExtensions, defaultDisabledExtensions, patchSeries, isPatched, extensionAsset, verifyExtension, prepareExtensions, installExtensions,
 }

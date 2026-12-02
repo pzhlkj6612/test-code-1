@@ -7,7 +7,7 @@ const path = require('node:path')
 const { patchInstallation } = require('./patch-startup-default')
 const { ROOT, metadata, writeJson, ruyiForTarget, resourcePath, verifyArchitecture } = require('./package-utils')
 const { run } = require('./utils')
-const { validateExtensions, isPatched } = require('./package-extensions')
+const { validateExtensions, defaultDisabledExtensions, isPatched } = require('./package-extensions')
 
 function patchProduct(product, identity = metadata) {
   if (!Array.isArray(product.builtInExtensionsEnabledWithAutoUpdates)) {
@@ -28,10 +28,14 @@ function patchProduct(product, identity = metadata) {
     'win32MutexName', 'win32NameVersion', 'win32RegValueName', 'win32ShellNameShort']) {
     product[key] = identity[key]
   }
+  const extensions = validateExtensions()
+  product.defaultDisabledExtensions = defaultDisabledExtensions(extensions)
+  // Keep managed and patched builds pinned, even if upstream lists the same ID.
+  const pinned = new Set(extensions.filter(extension => extension.defaultDisabled || isPatched(extension))
+    .map(extension => extension.id.toLowerCase()))
   product.builtInExtensionsEnabledWithAutoUpdates = [...new Set([
-    ...product.builtInExtensionsEnabledWithAutoUpdates,
-    // Patched builds stay pinned; a gallery update would silently drop the local patches.
-    ...validateExtensions().filter(extension => !isPatched(extension)).map(extension => extension.id),
+    ...product.builtInExtensionsEnabledWithAutoUpdates.filter(id => !pinned.has(id.toLowerCase())),
+    ...extensions.map(extension => extension.id).filter(id => !pinned.has(id.toLowerCase())),
   ])]
   // Otherwisw, the upstream updater would install VSCodium over this downstream overlay.
   delete product.updateUrl
@@ -107,6 +111,7 @@ function overlay(appRoot, target) {
   }
 
   fs.cpSync(path.join(ROOT, 'extensions/launcher'), path.join(appRoot, 'extensions/ruyisdk-ide.home-launcher'), { recursive: true })
+  fs.cpSync(path.join(ROOT, 'extensions/boards'), path.join(appRoot, 'extensions/ruyisdk-ide.workspace-boards'), { recursive: true })
   fs.cpSync(path.join(ROOT, 'extensions/theme'), path.join(appRoot, 'extensions/ruyisdk-ide.ruyisdk-theme'), { recursive: true })
 }
 

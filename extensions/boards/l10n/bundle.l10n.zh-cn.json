@@ -1,0 +1,6 @@
+{
+  "Open a workspace folder before selecting boards.": "请先打开工作区文件夹，再选择开发板。",
+  "Automatic board switching requires RuyiSDK IDE. Manage workspace extensions in the Extensions view instead.": "自动切换开发板需要 RuyiSDK IDE。请在“扩展”视图中管理工作区扩展。",
+  "Select workspace boards, or clear all to disable their extensions": "选择工作区开发板，或清空选择以禁用对应扩展",
+  "Board switch failed: {0}": "切换开发板失败：{0}"
+}

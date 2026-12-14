@@ -13,10 +13,12 @@ const load = compileFunction(fs.readFileSync(path.join(dir, manifest.main), 'utf
 const zh = require(path.join(dir, manifest.l10n, 'bundle.l10n.zh-cn.json'))
 const enable = 'workbench.extensions.enableExtensionInWorkspace'
 const disable = 'workbench.extensions.disableExtensionInWorkspace'
-const ids = ['kendryte747.canmv-vscode', 'ms-pyright.pyright']
+const canmvIds = ['kendryte747.canmv-vscode', 'ms-pyright.pyright']
+const sm10Ids = ['eclipse-cdt.cdt-gdb-vscode', 'jmwerk.sftpresso']
+const byId = (...ids) => items => items.filter(item => ids.includes(item.id))
 
 function fixture(selection = [], workspaceFolders = [{}]) {
-  const f = { selection, events: [], picks: 0, commands: [enable, disable], pick: items => items, result: () => ({ requiresRestart: false }) }
+  const f = { selection, events: [], picks: 0, commands: [enable, disable], pick: byId('canmv-k230'), result: () => ({ requiresRestart: false }) }
   const status = {
     show() {
       this.visible = true
@@ -125,11 +127,13 @@ test('select, reopen and clear, preserving state across a canceled final restart
   const f = fixture()
   assert.match(f.status.text, /Select Boards/)
   await f.run()
-  assert.deepEqual(f.events.splice(0), [['persist', ['canmv-k230']], [enable, ids, false]])
+  assert.deepEqual(f.events.splice(0), [['persist', ['canmv-k230']], [enable, canmvIds, false]])
   assert.match(f.status.text, /Board: CanMV K230/)
-  f.pick = ([board]) => {
-    assert.equal(board.label, 'CanMV K230')
-    assert.equal(board.picked, true)
+  f.pick = (items) => {
+    assert.deepEqual(items.map(({ id, label, picked }) => ({ id, label, picked })), [
+      { id: 'canmv-k230', label: 'CanMV K230', picked: true },
+      { id: 'bpi-sm10', label: 'Banana Pi BPI-SM10', picked: false },
+    ])
     return []
   }
   f.result = (restart) => {
@@ -139,9 +143,29 @@ test('select, reopen and clear, preserving state across a canceled final restart
     return { requiresRestart: true }
   }
   await f.run()
-  assert.deepEqual(f.events, [['persist', []], [disable, ids, false], [disable, ids, true]])
+  assert.deepEqual(f.events, [['persist', []], [disable, canmvIds, false], [disable, canmvIds, true]])
   assert.deepEqual(f.selection, [])
   assert.match(f.status.text, /Select Boards/)
+})
+
+test('selecting Banana Pi BPI-SM10 and multiple boards updates extensions and status bar', async () => {
+  const f = fixture()
+  f.pick = byId('bpi-sm10')
+  await f.run()
+  assert.deepEqual(f.events.splice(0), [['persist', ['bpi-sm10']], [enable, sm10Ids, false]])
+  assert.match(f.status.text, /Board: Banana Pi BPI-SM10/)
+  assert.match(f.status.tooltip, /Banana Pi BPI-SM10/)
+
+  f.pick = items => items
+  await f.run()
+  assert.deepEqual(f.events.splice(0), [['persist', ['canmv-k230', 'bpi-sm10']], [enable, canmvIds, false]])
+  assert.match(f.status.text, /Boards: CanMV K230 \+1/)
+  assert.match(f.status.tooltip, /CanMV K230, Banana Pi BPI-SM10/)
+
+  f.pick = byId('canmv-k230')
+  await f.run()
+  assert.deepEqual(f.events.splice(0), [['persist', ['canmv-k230']], [disable, sm10Ids, false]])
+  assert.match(f.status.text, /Board: CanMV K230/)
 })
 
 test('empty window and missing commands leave workspace untouched', async () => {
@@ -190,6 +214,6 @@ for (const finalRestart of [false, true]) {
     f.events.length = 0
     f.result = () => ({ requiresRestart: false })
     await f.run()
-    assert.deepEqual(f.events, [['persist', ['canmv-k230']], [enable, ids, false]])
+    assert.deepEqual(f.events, [['persist', ['canmv-k230']], [enable, canmvIds, false]])
   })
 }

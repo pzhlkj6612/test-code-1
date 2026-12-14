@@ -55,9 +55,9 @@ function nativeHeader(target) {
 test('pinned resources and extension resource references are provider-neutral', () => {
   assert.deepEqual(validateExtensions().map(extension => extension.id), [
     'kendryte747.canmv-vscode', 'RuyiSDK.ruyisdk-vscode-extension', 'ms-pyright.pyright',
-    'MS-CEINTL.vscode-language-pack-zh-hans',
+    'MS-CEINTL.vscode-language-pack-zh-hans', 'eclipse-cdt.cdt-gdb-vscode', 'jmwerk.sftpresso',
   ])
-  assert.equal(validateResources().length, 13)
+  assert.equal(validateResources().length, 15)
   assert.equal(validateRuyi().version, config.ruyi.version)
   const [source, prebuilt] = config.extensions
   for (const defaultDisabled of [true, false, undefined]) {
@@ -304,7 +304,9 @@ test('product identity is isolated without losing licenses, remote downloads or 
   assert.deepEqual(result.checksums, { file: 'hash' })
   assert.deepEqual(result.builtInExtensionsEnabledWithAutoUpdates,
     ['existing', 'RuyiSDK.ruyisdk-vscode-extension', 'MS-CEINTL.vscode-language-pack-zh-hans'])
-  assert.deepEqual(result.defaultDisabledExtensions, ['kendryte747.canmv-vscode', 'ms-pyright.pyright'])
+  assert.deepEqual(result.defaultDisabledExtensions, [
+    'kendryte747.canmv-vscode', 'ms-pyright.pyright', 'eclipse-cdt.cdt-gdb-vscode', 'jmwerk.sftpresso',
+  ])
   assert.throws(() => patchProduct({}), /Expected builtInExtensions/)
 })
 

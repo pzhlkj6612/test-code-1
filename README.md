@@ -10,6 +10,7 @@ RuyiSDK IDE is a lightweight downstream overlay of [VSCodium](https://github.com
 - The bundled [RuyiSDK VS Code extension](https://github.com/ruyisdk/ruyisdk-vscode-extension).
 - The bundled [ruyi](https://github.com/ruyisdk/ruyi) package manager CLI on Linux (`x64`/`arm64`/`RISC-V64`), detected automatically out of the box.
 - The bundled [CanMV extension](https://github.com/kendryte/canmv-vscode-extension), built from pinned source with native backends for every IDE target. A local patch ([patches/kendryte747.canmv-vscode](patches/kendryte747.canmv-vscode)) makes it depend on the bundled open-source [Pyright](https://github.com/microsoft/pyright) extension instead of Pylance, which is unavailable outside Microsoft products. Patched builds are excluded from extension auto-updates.
+- The bundled [CDT GDB Debug Adapter](https://github.com/eclipse-cdt-cloud/cdt-gdb-vscode) (EPL-2.0, including [cdt-gdb-adapter](https://github.com/eclipse-cdt-cloud/cdt-gdb-adapter)) and [SFTPresso](https://github.com/jmwerk/SFTPresso) (MIT, building on work by Natizyskunk and liximomo) extensions for remote GDB debugging and SFTP file sync on Linux development boards.
 - A home launcher that opens RuyiSDK Home on startup when RuyiSDK is enabled.
 
 ## What’s changed
@@ -24,11 +25,11 @@ The editor and most built-in features come from VSCodium. Some secondary UI text
 
 ## Board extensions
 
-Click **Select Boards** on the left side of the status bar. In an empty window, click **Boards: Open Folder...** first. Selecting **CanMV K230** enables CanMV and Pyright for this workspace and changes the status bar label to **Board: CanMV K230**. Click the label to change or clear the selection. If multiple boards are selected, the label shows the first board and a count of the others; hover to see all their names.
+Click **Select Boards** on the left side of the status bar. In an empty window, click **Boards: Open Folder...** first. Selecting **CanMV K230** enables CanMV and Pyright for this workspace; selecting **Banana Pi BPI-SM10** (SpacemiT K3) enables CDT GDB Debug Adapter and SFTPresso. The status bar label updates to **Board: \<name\>**; click it to change or clear the selection. If multiple boards are selected, the label shows the first board and a count of the others; hover to see all their names.
 
 The same picker is available from the Command Palette as **Ruyi: Select Workspace Boards**. It ships as the IDE's [Workspace Boards extension](extensions/boards), independently of the upstream RuyiSDK manager VSIX.
 
-Set `"defaultDisabled": true` on a bundled extension in [config/release.json](config/release.json) to start it disabled in each fresh profile. The IDE applies this default once per ID, before activation. An upgrade initializes newly listed IDs without undoing earlier choices. These extensions remain installed but are excluded from automatic extension updates. CanMV and its Pyright dependency use this policy; the RuyiSDK management extension does not.
+Set `"defaultDisabled": true` on a bundled extension in [config/release.json](config/release.json) to start it disabled in each fresh profile. The IDE applies this default once per ID, before activation. An upgrade initializes newly listed IDs without undoing earlier choices. These extensions remain installed but are excluded from automatic extension updates. Board-managed extensions (CanMV, Pyright, CDT GDB Debug Adapter, and SFTPresso) use this policy; the RuyiSDK management extension does not.
 
 Extensions can call these commands with `vscode.commands.executeCommand(command, extensionIdOrIds, options?)`:
 

@@ -86,6 +86,20 @@
       "path": ".cache/resources/MS-CEINTL.vscode-language-pack-zh-hans-1.126.0.vsix"
     },
     {
+      "id": "cdt-gdb-extension",
+      "type": "file",
+      "url": "https://github.com/eclipse-cdt-cloud/cdt-gdb-vscode/releases/download/v3.0.0/cdt-gdb-vscode-3.0.0.vsix",
+      "sha256": "a1900a87d73f2723e1bdca595ba945c29d91755da4aac8bcc7ce09373a6eb4f6",
+      "path": ".cache/resources/eclipse-cdt.cdt-gdb-vscode-3.0.0.vsix"
+    },
+    {
+      "id": "sftpresso-extension",
+      "type": "file",
+      "url": "https://github.com/jmwerk/SFTPresso/releases/download/v1.33.0/sftpresso-v1.33.0.vsix",
+      "sha256": "d8657c9a22165800e79840ebc13cc96b246c70582c6a8d9561b2b3609ff1cd9c",
+      "path": ".cache/resources/jmwerk.sftpresso-1.33.0.vsix"
+    },
+    {
       "id": "ruyi-linux-arm64",
       "type": "file",
       "url": "https://github.com/ruyisdk/ruyi/releases/download/0.54.0/ruyi-0.54.0.arm64",
@@ -154,6 +168,20 @@
       "version": "1.126.0",
       "source": "prebuilt",
       "resource": "zh-hans-language-pack"
+    },
+    {
+      "id": "eclipse-cdt.cdt-gdb-vscode",
+      "defaultDisabled": true,
+      "version": "3.0.0",
+      "source": "prebuilt",
+      "resource": "cdt-gdb-extension"
+    },
+    {
+      "id": "jmwerk.sftpresso",
+      "defaultDisabled": true,
+      "version": "1.33.0",
+      "source": "prebuilt",
+      "resource": "sftpresso-extension"
     }
   ]
 }

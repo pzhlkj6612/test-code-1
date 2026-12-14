@@ -5,6 +5,12 @@ const vscode = require('vscode')
 
 const boards = [
   { id: 'canmv-k230', label: 'CanMV K230', extensions: ['kendryte747.canmv-vscode', 'ms-pyright.pyright'] },
+  {
+    id: 'bpi-sm10',
+    label: 'Banana Pi BPI-SM10',
+    description: 'SpacemiT K3',
+    extensions: ['eclipse-cdt.cdt-gdb-vscode', 'jmwerk.sftpresso'],
+  },
 ]
 const selectionKey = 'ruyi.board.selection'
 const switchCommand = 'ruyi.board.switch'

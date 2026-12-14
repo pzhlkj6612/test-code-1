@@ -25,9 +25,9 @@ The editor and most built-in features come from VSCodium. Some secondary UI text
 
 ## Board extensions
 
-Click **Select Boards** on the left side of the status bar. In an empty window, click **Boards: Open Folder...** first. Selecting **CanMV K230** enables CanMV and Pyright for this workspace; selecting **Banana Pi BPI-SM10** (SpacemiT K3) enables CDT GDB Debug Adapter and SFTPresso. The status bar label updates to **Board: \<name\>**; click it to change or clear the selection. If multiple boards are selected, the label shows the first board and a count of the others; hover to see all their names.
+Click **Select Board** on the left side of the status bar. In an empty window, click **Boards: Open Folder...** first. Each workspace supports one board at a time. **CanMV K230** enables CanMV and Pyright; **Banana Pi BPI-SM10** (SpacemiT K3) enables CDT GDB Debug Adapter and SFTPresso. Click **Board: \<name\>** to switch boards or choose **No board** to disable the board extensions. Workspaces with multiple saved boards keep the first supported board on startup.
 
-The same picker is available from the Command Palette as **Ruyi: Select Workspace Boards**. It ships as the IDE's [Workspace Boards extension](extensions/boards), independently of the upstream RuyiSDK manager VSIX.
+The same picker is available from the Command Palette as **Ruyi: Select Workspace Board**. It ships as the IDE's [Workspace Boards extension](extensions/boards), independently of the upstream RuyiSDK manager VSIX.
 
 Set `"defaultDisabled": true` on a bundled extension in [config/release.json](config/release.json) to start it disabled in each fresh profile. The IDE applies this default once per ID, before activation. An upgrade initializes newly listed IDs without undoing earlier choices. These extensions remain installed but are excluded from automatic extension updates. Board-managed extensions (CanMV, Pyright, CDT GDB Debug Adapter, and SFTPresso) use this policy; the RuyiSDK management extension does not.
 

@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: Apache-2.0
 'use strict'
+const localeFixture = require('./locale-fixture')
 
 const assert = require('node:assert/strict')
 const fs = require('node:fs')
@@ -54,8 +55,9 @@ function nativeHeader(target) {
 test('pinned resources and extension resource references are provider-neutral', () => {
   assert.deepEqual(validateExtensions().map(extension => extension.id), [
     'kendryte747.canmv-vscode', 'RuyiSDK.ruyisdk-vscode-extension', 'ms-pyright.pyright',
+    'MS-CEINTL.vscode-language-pack-zh-hans',
   ])
-  assert.equal(validateResources().length, 12)
+  assert.equal(validateResources().length, 13)
   assert.equal(validateRuyi().version, config.ruyi.version)
   const [source, prebuilt] = config.extensions
   for (const defaultDisabled of [true, false, undefined]) {
@@ -301,7 +303,7 @@ test('product identity is isolated without losing licenses, remote downloads or 
   assert.equal(result.serverDownloadUrlTemplate, 'https://upstream.invalid/server')
   assert.deepEqual(result.checksums, { file: 'hash' })
   assert.deepEqual(result.builtInExtensionsEnabledWithAutoUpdates,
-    ['existing', 'RuyiSDK.ruyisdk-vscode-extension'])
+    ['existing', 'RuyiSDK.ruyisdk-vscode-extension', 'MS-CEINTL.vscode-language-pack-zh-hans'])
   assert.deepEqual(result.defaultDisabledExtensions, ['kendryte747.canmv-vscode', 'ms-pyright.pyright'])
   assert.throws(() => patchProduct({}), /Expected builtInExtensions/)
 })
@@ -425,7 +427,7 @@ test('shared overlay patches integrity and bundles the home launcher for all pla
     const source = '"workbench.startupEditor":{type:"string",default:"welcomePage"};let t=i.version;i.target?t=`${t} (${i.target} setup)`:i.darwinUniversalAssetId&&(t=`${t} (Universal)`);'
       + defaultDisabledFixture + enablementCommandsFixture
     const bootstrap = 'globalThis._VSCODE_FILE_ROOT=import.meta.dirname;var D=void 0;'
-    const main = `${bootstrap}function NI(t,$){delete $.XDG_RUNTIME_DIR,t.trace("getUnixShellEnvironment#result",$)}`
+    const main = `${bootstrap}${localeFixture}function NI(t,$){delete $.XDG_RUNTIME_DIR,t.trace("getUnixShellEnvironment#result",$)}`
     const workbench = 'vs/workbench/workbench.desktop.main.js'
     fs.writeFileSync(path.join(app, 'out', workbench), source)
     fs.writeFileSync(path.join(app, 'out/bootstrap-fork.js'), bootstrap)

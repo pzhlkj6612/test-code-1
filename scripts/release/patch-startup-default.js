@@ -66,12 +66,23 @@ function patchShellEnvRuyiPath(source) {
   return source.replace(shellEnvResult, (match, _logger, env) => `(globalThis._RUYISDK_APPEND_RUYI_PATH?.(${env}),${match})`)
 }
 
+function patchLocale(source) {
+  const fallback = /\.locale\.toLowerCase\(\):void 0(?=\})/g
+  const lookup = /const ([\w$]+)=await ([\w$]+\([\w$]+\));(?=if\(!\1\)return [\w$]+\(([\w$]+),[\w$]+,[\w$]+\);const [\w$]+=[\w$]+\(\1,\3\);)/g
+  if ([...source.matchAll(fallback)].length !== 1 || [...source.matchAll(lookup)].length !== 1) {
+    throw new Error('Expected one locale fallback and language pack lookup. Review the upstream bundle before packaging.')
+  }
+  return source.replace(fallback, '.locale.toLowerCase():"zh-cn"')
+    .replace(lookup, 'const $1=await _RUYISDK_PACKS(await $2,$3);')
+    + '\nimport{withBundledChinese as _RUYISDK_PACKS}from"./ruyisdk-locale.mjs";\n'
+}
+
 const BUNDLES = [
   [WORKBENCH, source => [patchStartupDefault, patchAboutVersion, patchDefaultDisabledExtensions,
     patchExtensionEnablementCommands].reduce((bundle, patch) => patch(bundle), source)],
   ['bootstrap-fork.js', patchRuyiPath],
   ['cli.js', patchRuyiPath],
-  ['main.js', source => patchShellEnvRuyiPath(patchRuyiPath(source))],
+  ['main.js', source => patchLocale(patchShellEnvRuyiPath(patchRuyiPath(source)))],
 ]
 
 function patchInstallation(appRoot) {
@@ -84,6 +95,7 @@ function patchInstallation(appRoot) {
     return [file, bundle, apply(fs.readFileSync(bundle, 'utf8'))]
   })
   fs.copyFileSync(RUYI_PATH_SOURCE, path.join(appRoot, 'out', RUYI_PATH_MODULE))
+  fs.copyFileSync(path.join(__dirname, 'ruyisdk-locale.mjs'), path.join(appRoot, 'out/ruyisdk-locale.mjs'))
   for (const [file, bundle, content] of updates) {
     fs.writeFileSync(bundle, content)
     if (Object.hasOwn(product.checksums, file)) {
@@ -113,7 +125,7 @@ if (require.main === module) {
 
 module.exports = {
   RUYI_PATH_MODULE, RUYI_PATH_SOURCE,
-  patchStartupDefault, patchAboutVersion, patchRuyiPath, patchShellEnvRuyiPath,
+  patchStartupDefault, patchAboutVersion, patchRuyiPath, patchShellEnvRuyiPath, patchLocale,
   patchDefaultDisabledExtensions, patchExtensionEnablementCommands,
   patchInstallation, parseArguments, main,
 }

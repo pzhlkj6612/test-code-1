@@ -11,12 +11,22 @@ const crypto = require('node:crypto')
 const { spawnSync } = require('node:child_process')
 const {
   RUYI_PATH_MODULE, RUYI_PATH_SOURCE,
-  patchStartupDefault, patchAboutVersion, patchRuyiPath, patchShellEnvRuyiPath, patchInstallation,
+  patchStartupDefault, patchAboutVersion, patchRuyiPath, patchShellEnvRuyiPath, patchInstallation, patchLocale,
 } = require('../../release/patch-startup-default')
 const { RUYI_DIR } = require('../../release/package-branding')
 const config = require('../../../config/release.json')
 const { defaultDisabledFixture } = require('../scripts/test-default-disabled')
 const { enablementCommandsFixture } = require('../scripts/test-enablement-commands')
+const localeFixture = require('../scripts/locale-fixture')
+
+test('Chinese is the fallback after command-line and saved locales', () => {
+  const patched = patchLocale(localeFixture)
+  const locale = vm.runInNewContext(patched.split('\nimport')[0] + ';locale')
+  assert.equal(locale({}, {}), 'zh-cn')
+  assert.equal(locale({ locale: 'en' }, {}), 'en')
+  assert.equal(locale({ locale: 'en' }, { locale: 'FR' }), 'fr')
+  assert.throws(() => patchLocale(patched), /Expected one locale/)
+})
 
 const launcher = path.resolve(__dirname, '../../../extensions/launcher')
 
@@ -199,7 +209,7 @@ function installation(root) {
   const source = '"workbench.startupEditor":{type:"string",default:"welcomePage"};let t=i.version;i.target?t=`${t} (${i.target} setup)`:i.darwinUniversalAssetId&&(t=`${t} (Universal)`);'
     + defaultDisabledFixture + enablementCommandsFixture
   const bootstrap = 'globalThis._VSCODE_FILE_ROOT=import.meta.dirname;var D=void 0;'
-  const main = `${bootstrap}function NI(t,$){delete $.XDG_RUNTIME_DIR,t.trace("getUnixShellEnvironment#result",$)}`
+  const main = `${bootstrap}${localeFixture}function NI(t,$){delete $.XDG_RUNTIME_DIR,t.trace("getUnixShellEnvironment#result",$)}`
   fs.mkdirSync(path.join(root, 'out/vs/workbench'), { recursive: true })
   fs.writeFileSync(path.join(root, 'out', workbench), source)
   fs.writeFileSync(path.join(root, 'out/bootstrap-fork.js'), bootstrap)

@@ -131,11 +131,16 @@ test('startup shows the saved board before the picker is opened', () => {
 test('select, reopen and clear, preserving state across a canceled final restart response', async () => {
   const f = fixture()
   assert.match(f.status.text, /Select Board/)
+  f.pick = (items) => {
+    assert.deepEqual(items.map(item => item.label), ['CanMV K230', 'Banana Pi BPI-SM10'])
+    return items[0]
+  }
   await f.run()
   assert.deepEqual(f.events.splice(0), [['persist', ['canmv-k230']], [enable, canmvIds, false]])
   assert.match(f.status.text, /Board: CanMV K230/)
   f.pick = (items) => {
-    assert.deepEqual(items.map(item => item.label), ['CanMV K230', 'Banana Pi BPI-SM10', 'No board'])
+    assert.deepEqual(items.map(item => item.label), ['CanMV K230', 'Banana Pi BPI-SM10', 'Clear Board Selection'])
+    assert.equal(items[2].description, 'Disable board extensions in this workspace')
     assert.equal(items[0].iconPath.id, 'check')
     return items[2]
   }

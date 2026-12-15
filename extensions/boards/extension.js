@@ -68,16 +68,21 @@ function activate(context) {
 
       const previous = getSelection()
       const before = savedBoards(previous)
-      const selected = migrate
-        ? before[0]
-        : await vscode.window.showQuickPick([
-            ...boards.map(board => ({ ...board, iconPath: board === before[0] ? new vscode.ThemeIcon('check') : undefined })),
-            { label: vscode.l10n.t('No board') },
-          ], {
-            canPickMany: false,
-            title: vscode.l10n.t('Workspace Boards'),
-            placeHolder: vscode.l10n.t('Select one board or choose No board to disable board extensions'),
+      let selected = before[0]
+      if (!migrate) {
+        const items = boards.map(board => ({ ...board, iconPath: board === selected ? new vscode.ThemeIcon('check') : undefined }))
+        if (selected) {
+          items.push({
+            label: vscode.l10n.t('Clear Board Selection'),
+            description: vscode.l10n.t('Disable board extensions in this workspace'),
           })
+        }
+        selected = await vscode.window.showQuickPick(items, {
+          canPickMany: false,
+          title: vscode.l10n.t('Workspace Boards'),
+          placeHolder: vscode.l10n.t('Select Board'),
+        })
+      }
       if (!selected) {
         return
       }

@@ -25,7 +25,7 @@ The editor and most built-in features come from VSCodium. Some secondary UI text
 
 ## Board extensions
 
-Click **Select Board** on the left side of the status bar. In an empty window, click **Boards: Open Folder...** first. Each workspace supports one board at a time. **CanMV K230** enables CanMV and Pyright; **Banana Pi BPI-SM10** (SpacemiT K3) enables CDT GDB Debug Adapter and SFTPresso. Click **Board: \<name\>** to switch boards or choose **No board** to disable the board extensions. Workspaces with multiple saved boards keep the first supported board on startup.
+Click **Select Board** on the left side of the status bar. In an empty window, click **Boards: Open Folder...** first. Each workspace supports one board at a time. **CanMV K230** enables CanMV and Pyright; **Banana Pi BPI-SM10** (SpacemiT K3) enables CDT GDB Debug Adapter and SFTPresso. Click **Board: \<name\>** to switch boards or choose **Clear Board Selection** to disable the selected board’s extensions in this workspace. Workspaces with multiple saved boards keep the first supported board on startup.
 
 The same picker is available from the Command Palette as **Ruyi: Select Workspace Board**. It ships as the IDE's [Workspace Boards extension](extensions/boards), independently of the upstream RuyiSDK manager VSIX.
 

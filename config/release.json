@@ -100,6 +100,13 @@
       "path": ".cache/resources/jmwerk.sftpresso-1.33.0.vsix"
     },
     {
+      "id": "open-remote-ssh-extension",
+      "type": "file",
+      "url": "https://open-vsx.org/api/jeanp413/open-remote-ssh/0.6.2/file/jeanp413.open-remote-ssh-0.6.2.vsix",
+      "sha256": "0ef955eb76d553663be16e27a1814fa4eca5f9760cbc7c95874e485c7f336248",
+      "path": ".cache/resources/jeanp413.open-remote-ssh-0.6.2.vsix"
+    },
+    {
       "id": "ruyi-linux-arm64",
       "type": "file",
       "url": "https://github.com/ruyisdk/ruyi/releases/download/0.54.0/ruyi-0.54.0.arm64",
@@ -182,6 +189,13 @@
       "version": "1.33.0",
       "source": "prebuilt",
       "resource": "sftpresso-extension"
+    },
+    {
+      "id": "jeanp413.open-remote-ssh",
+      "defaultDisabled": true,
+      "version": "0.6.2",
+      "source": "prebuilt",
+      "resource": "open-remote-ssh-extension"
     }
   ]
 }

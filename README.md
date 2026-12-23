@@ -25,11 +25,13 @@ The editor and most built-in features come from VSCodium. Some secondary UI text
 
 ## Board extensions
 
-Click **Select Board** on the left side of the status bar. In an empty window, click **Boards: Open Folder...** first. Each workspace supports one board at a time. Both boards enable [Open Remote - SSH](https://open-vsx.org/extension/jeanp413/open-remote-ssh). **CanMV K230** also enables CanMV and Pyright; **Banana Pi BPI-SM10** (SpacemiT K3) also enables CDT GDB Debug Adapter and SFTPresso. Click **Board: \<name\>** to switch boards or choose **Clear Board Selection** to disable the selected board’s extensions in this workspace. Workspaces with multiple saved boards keep the first supported board on startup.
+Click **Select Board** on the left side of the status bar. In an empty window, click **Boards: Open Folder...** first. Each workspace supports one board at a time. **CanMV K230** enables CanMV and Pyright; **Banana Pi BPI-SM10** (SpacemiT K3) enables CDT GDB Debug Adapter and SFTPresso. Click **Board: \<name\>** to switch boards or choose **Clear Board Selection** to disable the selected board’s extensions in this workspace. Workspaces with multiple saved boards keep the first supported board on startup.
+
+[Open Remote - SSH](https://open-vsx.org/extension/jeanp413/open-remote-ssh) is enabled globally by default, independent of board selection. If an earlier release disabled it in your profile, choose **Enable** (not **Enable (Workspace)**) in the Extensions view.
 
 The same picker is available from the Command Palette as **Ruyi: Select Workspace Board**. It ships as the IDE's [Workspace Boards extension](extensions/boards), independently of the upstream RuyiSDK manager VSIX.
 
-Set `"defaultDisabled": true` on a bundled extension in [config/release.json](config/release.json) to start it disabled in each fresh profile. The IDE applies this default once per ID, before activation. An upgrade initializes newly listed IDs without undoing earlier choices. These extensions remain installed but are excluded from automatic extension updates. Board-managed extensions (Open Remote - SSH, CanMV, Pyright, CDT GDB Debug Adapter, and SFTPresso) use this policy; the RuyiSDK management extension does not.
+Set `"defaultDisabled": true` on a bundled extension in [config/release.json](config/release.json) to start it disabled in each fresh profile. The IDE applies this default once per ID, before activation. An upgrade initializes newly listed IDs without undoing earlier choices. These extensions remain installed but are excluded from automatic extension updates. Board-managed extensions (CanMV, Pyright, CDT GDB Debug Adapter, and SFTPresso) use this policy; the RuyiSDK management extension does not.
 
 Extensions can call these commands with `vscode.commands.executeCommand(command, extensionIdOrIds, options?)`:
 

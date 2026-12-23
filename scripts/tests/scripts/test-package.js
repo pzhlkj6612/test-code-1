@@ -304,10 +304,9 @@ test('product identity is isolated without losing licenses, remote downloads or 
   assert.equal(result.serverDownloadUrlTemplate, 'https://upstream.invalid/server')
   assert.deepEqual(result.checksums, { file: 'hash' })
   assert.deepEqual(result.builtInExtensionsEnabledWithAutoUpdates,
-    ['existing', 'RuyiSDK.ruyisdk-vscode-extension', 'MS-CEINTL.vscode-language-pack-zh-hans'])
+    ['existing', 'RuyiSDK.ruyisdk-vscode-extension', 'MS-CEINTL.vscode-language-pack-zh-hans', 'jeanp413.open-remote-ssh'])
   assert.deepEqual(result.defaultDisabledExtensions, [
     'kendryte747.canmv-vscode', 'ms-pyright.pyright', 'eclipse-cdt.cdt-gdb-vscode', 'jmwerk.sftpresso',
-    'jeanp413.open-remote-ssh',
   ])
   assert.throws(() => patchProduct({}), /Expected builtInExtensions/)
 })

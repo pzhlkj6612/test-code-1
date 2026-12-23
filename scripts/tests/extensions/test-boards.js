@@ -13,14 +13,11 @@ const load = compileFunction(fs.readFileSync(path.join(dir, manifest.main), 'utf
 const zh = require(path.join(dir, manifest.l10n, 'bundle.l10n.zh-cn.json'))
 const enable = 'workbench.extensions.enableExtensionInWorkspace'
 const disable = 'workbench.extensions.disableExtensionInWorkspace'
-const ssh = 'jeanp413.open-remote-ssh'
-const canmvOnly = ['kendryte747.canmv-vscode', 'ms-pyright.pyright']
-const sm10Only = ['eclipse-cdt.cdt-gdb-vscode', 'jmwerk.sftpresso']
-const canmvIds = [...canmvOnly, ssh]
-const sm10Ids = [...sm10Only, ssh]
+const canmvIds = ['kendryte747.canmv-vscode', 'ms-pyright.pyright']
+const sm10Ids = ['eclipse-cdt.cdt-gdb-vscode', 'jmwerk.sftpresso']
 const byId = id => items => items.find(item => item.id === id)
 
-function fixture(selection = [], workspaceFolders = [{}], sshInitialized = selection.length > 0) {
+function fixture(selection = [], workspaceFolders = [{}]) {
   const f = { selection, events: [], picks: 0, commands: [enable, disable], pick: byId('canmv-k230'), result: () => ({ requiresRestart: false }) }
   const status = {
     show() {
@@ -82,22 +79,14 @@ function fixture(selection = [], workspaceFolders = [{}], sshInitialized = selec
     return api
   })
   const subscriptions = []
-  f.sshInitialized = sshInitialized
   f.ready = mod.exports.activate({
     subscriptions,
     workspaceState: {
       get(key) {
-        if (key === 'ruyi.board.sshInitialized') {
-          return f.sshInitialized
-        }
         assert.equal(key, 'ruyi.board.selection')
         return f.selection
       },
       update(key, value) {
-        if (key === 'ruyi.board.sshInitialized') {
-          f.sshInitialized = value
-          return
-        }
         assert.equal(key, 'ruyi.board.selection')
         f.events.push(['persist', value])
         f.selection = value
@@ -167,7 +156,7 @@ test('select, reopen and clear, preserving state across a canceled final restart
   assert.match(f.status.text, /Select Board/)
 })
 
-test('switching boards leaves shared SSH enabled', async () => {
+test('switching boards disables the previous group before enabling its replacement', async () => {
   const f = fixture()
   f.pick = byId('bpi-sm10')
   await f.run()
@@ -177,24 +166,21 @@ test('switching boards leaves shared SSH enabled', async () => {
 
   f.pick = byId('canmv-k230')
   await f.run()
-  assert.deepEqual(f.events, [['persist', ['canmv-k230']], [disable, sm10Only, false], [enable, canmvOnly, false]])
+  assert.deepEqual(f.events, [['persist', ['canmv-k230']], [disable, sm10Ids, false], [enable, canmvIds, false]])
   assert.match(f.status.text, /Board: CanMV K230/)
 })
 
-test('startup enables SSH once for a board saved before the upgrade', async () => {
-  const f = fixture(['canmv-k230'], [{}], false)
+test('startup with one saved board leaves extension enablement unchanged', async () => {
+  const f = fixture(['canmv-k230'])
   await f.ready
-  assert.deepEqual(f.events, [['persist', ['canmv-k230']], [enable, [ssh], false]])
-  assert.equal(f.sshInitialized, true)
-  await f.run()
-  assert.equal(f.events.filter(([action]) => action === enable).length, 1)
+  assert.deepEqual(f.events, [])
 })
 
 test('startup keeps the first supported saved board and disables the others', async () => {
   const f = fixture(['retired-board', 'bpi-sm10', 'canmv-k230'])
   await f.ready
   assert.equal(f.picks, 0)
-  assert.deepEqual(f.events, [['persist', ['bpi-sm10']], [disable, canmvOnly, false]])
+  assert.deepEqual(f.events, [['persist', ['bpi-sm10']], [disable, canmvIds, false]])
   assert.match(f.status.text, /Board: Banana Pi BPI-SM10/)
 })
 

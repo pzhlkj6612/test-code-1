@@ -192,7 +192,6 @@
     },
     {
       "id": "jeanp413.open-remote-ssh",
-      "defaultDisabled": true,
       "version": "0.6.2",
       "source": "prebuilt",
       "resource": "open-remote-ssh-extension"

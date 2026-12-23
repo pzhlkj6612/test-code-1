@@ -3,18 +3,16 @@
 
 const vscode = require('vscode')
 
-const remoteSSH = 'jeanp413.open-remote-ssh'
 const boards = [
-  { id: 'canmv-k230', label: 'CanMV K230', extensions: ['kendryte747.canmv-vscode', 'ms-pyright.pyright', remoteSSH] },
+  { id: 'canmv-k230', label: 'CanMV K230', extensions: ['kendryte747.canmv-vscode', 'ms-pyright.pyright'] },
   {
     id: 'bpi-sm10',
     label: 'Banana Pi BPI-SM10',
     description: 'SpacemiT K3',
-    extensions: ['eclipse-cdt.cdt-gdb-vscode', 'jmwerk.sftpresso', remoteSSH],
+    extensions: ['eclipse-cdt.cdt-gdb-vscode', 'jmwerk.sftpresso'],
   },
 ]
 const selectionKey = 'ruyi.board.selection'
-const sshInitializedKey = 'ruyi.board.sshInitialized'
 const switchCommand = 'ruyi.board.switch'
 const disable = 'workbench.extensions.disableExtensionInWorkspace'
 const enable = 'workbench.extensions.enableExtensionInWorkspace'
@@ -90,11 +88,6 @@ function activate(context) {
       }
       const next = selected.id ? [selected] : []
       const { toDisable, toEnable } = extensionDelta(before, next)
-      // Older selections predate SSH, so the shared dependency is missing from the delta.
-      const initializeSSH = !context.workspaceState.get(sshInitializedKey) && next.length > 0
-      if (initializeSSH && before.length) {
-        toEnable.push(remoteSSH)
-      }
       const batches = [[disable, toDisable], [enable, toEnable]].filter(([, ids]) => ids.length)
       await context.workspaceState.update(selectionKey, next.map(board => board.id))
       let requiresRestart = false
@@ -103,9 +96,6 @@ function activate(context) {
         for (const [command, ids] of batches) {
           const result = await vscode.commands.executeCommand(command, ids, { restartExtensionHost: false })
           requiresRestart ||= result.requiresRestart
-        }
-        if (initializeSSH) {
-          await context.workspaceState.update(sshInitializedKey, true)
         }
         if (requiresRestart) {
           // Replay the final idempotent batch to flush all pending host changes.
@@ -116,9 +106,6 @@ function activate(context) {
         // A successful restart can cancel the response to the outgoing host.
         if (!restarting || error?.name !== 'Canceled') {
           await context.workspaceState.update(selectionKey, previous)
-          if (initializeSSH) {
-            await context.workspaceState.update(sshInitializedKey, undefined)
-          }
           throw error
         }
       }
@@ -133,8 +120,7 @@ function activate(context) {
   context.subscriptions.push(status, vscode.workspace.onDidChangeWorkspaceFolders(refreshStatus))
   refreshStatus()
   status.show()
-  const saved = savedBoards(getSelection())
-  if (vscode.workspace.workspaceFolders?.length && saved.length && (saved.length > 1 || !context.workspaceState.get(sshInitializedKey))) {
+  if (vscode.workspace.workspaceFolders?.length && savedBoards(getSelection()).length > 1) {
     return switchBoard(true)
   }
 }

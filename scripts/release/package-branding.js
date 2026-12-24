@@ -20,7 +20,7 @@ function patchProduct(product, identity = metadata) {
     dataFolderName: identity.dataFolderName,
     linuxIconName: identity.linuxIconName,
     urlProtocol: identity.urlProtocol,
-    serverApplicationName: `${identity.applicationName}-server`,
+    // Keep upstream serverApplicationName: the downloaded VSCodium archive is not rebranded.
     serverDataFolderName: `${identity.dataFolderName}-server`,
     quality: identity.quality,
   })

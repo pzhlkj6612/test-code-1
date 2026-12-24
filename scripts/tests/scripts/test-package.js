@@ -290,6 +290,7 @@ test('product identity is isolated without losing licenses, remote downloads or 
     win32arm64UserAppId: 'upstream-user-installer-id',
     licenseUrl: 'https://upstream.invalid/LICENSE',
     serverDownloadUrlTemplate: 'https://upstream.invalid/server',
+    serverApplicationName: 'codium-server',
     checksums: { file: 'hash' },
   }
   const result = patchProduct(product)
@@ -302,6 +303,8 @@ test('product identity is isolated without losing licenses, remote downloads or 
   assert.equal(result.win32arm64UserAppId, undefined)
   assert.equal(result.licenseUrl, 'https://upstream.invalid/LICENSE')
   assert.equal(result.serverDownloadUrlTemplate, 'https://upstream.invalid/server')
+  assert.equal(result.serverApplicationName, 'codium-server')
+  assert.equal(result.serverDataFolderName, '.ruyisdk-ide-server')
   assert.deepEqual(result.checksums, { file: 'hash' })
   assert.deepEqual(result.builtInExtensionsEnabledWithAutoUpdates,
     ['existing', 'RuyiSDK.ruyisdk-vscode-extension', 'MS-CEINTL.vscode-language-pack-zh-hans', 'jeanp413.open-remote-ssh'])

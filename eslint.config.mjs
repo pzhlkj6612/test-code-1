@@ -20,6 +20,8 @@ export default [
     rules: {
       'curly': ['error', 'all'],
       '@stylistic/brace-style': ['error', '1tbs', { allowSingleLine: false }],
+      // Allow existing lists to wrap selectively for readability.
+      '@stylistic/list-style': 'off',
       // Match TypeScript's ts(6133) "declared but its value is never read".
       'no-unused-vars': ['error', {
         vars: 'all',

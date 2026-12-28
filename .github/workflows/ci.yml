@@ -26,6 +26,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       matrix: ${{ steps.matrix.outputs.matrix }}
+      previous_tag: ${{ steps.metadata.outputs.previous_tag }}
     steps:
       - name: Checkout source
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -58,6 +59,7 @@ jobs:
           -- "$GITHUB_OUTPUT"
 
       - name: Retrieve GitHub release metadata
+        id: metadata
         if: github.event_name == 'workflow_dispatch' && inputs.version != ''
         uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         with:
@@ -85,6 +87,14 @@ jobs:
                 ref: `tags/${config.releaseVersion}`,
               })),
             ])
+            const [target] = config.releaseVersion.split('-')
+            const { compare } = new Intl.Collator('en', { numeric: true })
+            const previousTag = releases
+              .filter((release) => !release.draft && !release.prerelease)
+              .map((release) => release.tag_name)
+              .filter((tag) => /^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}$/.test(tag) && compare(tag, target) < 0)
+              .sort(compare).at(-1)
+            core.setOutput('previous_tag', previousTag ?? '')
             const data = {
               releaseExists: releases.some((release) => release.tag_name === config.releaseVersion),
               tagExists: Boolean(tag),
@@ -263,6 +273,8 @@ jobs:
           tag_name: ${{ inputs.version }}
           name: RuyiSDK IDE ${{ inputs.version }}
           body_path: release-notes.md
+          generate_release_notes: true
+          previous_tag: ${{ needs.configure.outputs.previous_tag }}
           target_commitish: ${{ github.sha }}
           files: release-assets/*
           draft: false

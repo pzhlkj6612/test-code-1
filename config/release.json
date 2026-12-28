@@ -1,59 +1,59 @@
 {
   "_comment": "Release version, upstream version, and provider-neutral pinned resources.",
   "releaseVersion": "0.3.2799",
-  "baseVersion": "1.126.04524",
+  "baseVersion": "1.143.17232",
   "resources": [
     {
       "id": "editor-darwin-arm64",
       "type": "file",
-      "url": "https://github.com/VSCodium/vscodium/releases/download/1.126.04524/VSCodium-darwin-arm64-1.126.04524.zip",
-      "sha256": "f21ee52629eb5e39c055daea70118b7a6055c639aecf3dad05e1997a9ad83ac0",
-      "path": ".cache/resources/VSCodium-darwin-arm64-1.126.04524.zip",
+      "url": "https://github.com/VSCodium/vscodium/releases/download/1.143.17232/VSCodium-darwin-arm64-1.143.17232.zip",
+      "sha256": "ade8f5e0ebf47e5ea9e2478844f150c68e43def192b6f8be05d0329d25ec0917",
+      "path": ".cache/resources/VSCodium-darwin-arm64-1.143.17232.zip",
       "platform": "darwin",
       "arch": "arm64"
     },
     {
       "id": "editor-win32-x64",
       "type": "file",
-      "url": "https://github.com/VSCodium/vscodium/releases/download/1.126.04524/VSCodium-win32-x64-1.126.04524.zip",
-      "sha256": "5b5bc348861ce861aed968b086233b45050694013c0607ea66b401f31b987c57",
-      "path": ".cache/resources/VSCodium-win32-x64-1.126.04524.zip",
+      "url": "https://github.com/VSCodium/vscodium/releases/download/1.143.17232/VSCodium-win32-x64-1.143.17232.zip",
+      "sha256": "a1090868af8ac0ac04c22d79fdd02246fa115a78daf38a741d8db06df1753c1d",
+      "path": ".cache/resources/VSCodium-win32-x64-1.143.17232.zip",
       "platform": "win32",
       "arch": "x64"
     },
     {
       "id": "editor-win32-arm64",
       "type": "file",
-      "url": "https://github.com/VSCodium/vscodium/releases/download/1.126.04524/VSCodium-win32-arm64-1.126.04524.zip",
-      "sha256": "f1b6c2303c6c69142aec6f0d4bb8048c7a9f664fcc535b0adc7ff02eac66dae7",
-      "path": ".cache/resources/VSCodium-win32-arm64-1.126.04524.zip",
+      "url": "https://github.com/VSCodium/vscodium/releases/download/1.143.17232/VSCodium-win32-arm64-1.143.17232.zip",
+      "sha256": "fa90eb32767212403885e01aa1b8b872ed786fa000e6ef96570f95ffbc8bb3eb",
+      "path": ".cache/resources/VSCodium-win32-arm64-1.143.17232.zip",
       "platform": "win32",
       "arch": "arm64"
     },
     {
       "id": "editor-linux-arm64",
       "type": "file",
-      "url": "https://github.com/VSCodium/vscodium/releases/download/1.126.04524/VSCodium-linux-arm64-1.126.04524.tar.gz",
-      "sha256": "73d87d46d4dc208fe12c0497dc607aab0a6e2bf332f54a0b6826a3a1aa32bc34",
-      "path": ".cache/resources/VSCodium-linux-arm64-1.126.04524.tar.gz",
+      "url": "https://github.com/VSCodium/vscodium/releases/download/1.143.17232/VSCodium-linux-arm64-1.143.17232.tar.gz",
+      "sha256": "9f270ae242561812acd02be9cf5c13c848da359b356327adfe44b815a9532309",
+      "path": ".cache/resources/VSCodium-linux-arm64-1.143.17232.tar.gz",
       "platform": "linux",
       "arch": "arm64"
     },
     {
       "id": "editor-linux-x64",
       "type": "file",
-      "url": "https://github.com/VSCodium/vscodium/releases/download/1.126.04524/VSCodium-linux-x64-1.126.04524.tar.gz",
-      "sha256": "adf3548df055d18e476cdee887488ba7486b879ad99a31a546c6b5c5ff296c24",
-      "path": ".cache/resources/VSCodium-linux-x64-1.126.04524.tar.gz",
+      "url": "https://github.com/VSCodium/vscodium/releases/download/1.143.17232/VSCodium-linux-x64-1.143.17232.tar.gz",
+      "sha256": "ca1895aa040bd91a09c709d79eac7862d8c1aa0237fdc25b503deeb8bcd87efd",
+      "path": ".cache/resources/VSCodium-linux-x64-1.143.17232.tar.gz",
       "platform": "linux",
       "arch": "x64"
     },
     {
       "id": "editor-linux-riscv64",
       "type": "file",
-      "url": "https://github.com/VSCodium/vscodium/releases/download/1.126.04524/VSCodium-linux-riscv64-1.126.04524.tar.gz",
-      "sha256": "b00736e03fb29606062c105c180049bf7557c7f7787d0ff92e229f5403ff4915",
-      "path": ".cache/resources/VSCodium-linux-riscv64-1.126.04524.tar.gz",
+      "url": "https://github.com/VSCodium/vscodium/releases/download/1.143.17232/VSCodium-linux-riscv64-1.143.17232.tar.gz",
+      "sha256": "afee6330c093e80477a2495acb33926dd3579014a5e6728ab72f031d8c33ed81",
+      "path": ".cache/resources/VSCodium-linux-riscv64-1.143.17232.tar.gz",
       "platform": "linux",
       "arch": "riscv64"
     },
@@ -61,15 +61,15 @@
       "id": "canmv-source",
       "type": "git",
       "url": "https://github.com/kendryte/canmv-vscode-extension.git",
-      "commit": "326c1d61e78ddffd9ff17ec896683cda5cf36a88",
+      "commit": "f75821a2f3cd747a806c403fbdb17384209813e0",
       "path": ".cache/source/canmv"
     },
     {
       "id": "ruyisdk-extension",
       "type": "file",
-      "url": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/0.1.7/ruyisdk-vscode-extension-0.1.7.vsix",
-      "sha256": "5d2a71b79f19a6f83548e7454d989e9824ca5cbc392265bc766769efe13ef7c5",
-      "path": ".cache/resources/ruyisdk-vscode-extension-0.1.7.vsix"
+      "url": "https://github.com/ruyisdk/ruyisdk-vscode-extension/releases/download/1.0.0/ruyisdk-vscode-extension-1.0.0.vsix",
+      "sha256": "da48d3841bfe6aad0060f8cef6b74c9d56d7d59aa25dbab36b170be374590d2d",
+      "path": ".cache/resources/ruyisdk-vscode-extension-1.0.0.vsix"
     },
     {
       "id": "pyright-extension",
@@ -81,9 +81,9 @@
     {
       "id": "zh-hans-language-pack",
       "type": "file",
-      "url": "https://open-vsx.org/api/MS-CEINTL/vscode-language-pack-zh-hans/1.126.0/file/MS-CEINTL.vscode-language-pack-zh-hans-1.126.0.vsix",
-      "sha256": "c2d9f45867bcb01737fd3dbb704b71aca4b47d962e83994afdabc0c8e53bdea9",
-      "path": ".cache/resources/MS-CEINTL.vscode-language-pack-zh-hans-1.126.0.vsix"
+      "url": "https://open-vsx.org/api/MS-CEINTL/vscode-language-pack-zh-hans/1.131.0/file/MS-CEINTL.vscode-language-pack-zh-hans-1.131.0.vsix",
+      "sha256": "7ffc9dbe980f95942ed56752c1d6ca5f40855013aedd34cf40257929be4d1895",
+      "path": ".cache/resources/MS-CEINTL.vscode-language-pack-zh-hans-1.131.0.vsix"
     },
     {
       "id": "cdt-gdb-extension",
@@ -95,9 +95,9 @@
     {
       "id": "sftpresso-extension",
       "type": "file",
-      "url": "https://github.com/jmwerk/SFTPresso/releases/download/v1.33.0/sftpresso-v1.33.0.vsix",
-      "sha256": "d8657c9a22165800e79840ebc13cc96b246c70582c6a8d9561b2b3609ff1cd9c",
-      "path": ".cache/resources/jmwerk.sftpresso-1.33.0.vsix"
+      "url": "https://github.com/jmwerk/SFTPresso/releases/download/v1.43.0/sftpresso-v1.43.0.vsix",
+      "sha256": "f1b9cf6db413d9e76898c5a42d82571c2dc489eaa0e95670267a615bd4cec87a",
+      "path": ".cache/resources/jmwerk.sftpresso-1.43.0.vsix"
     },
     {
       "id": "open-remote-ssh-extension",
@@ -116,27 +116,27 @@
     {
       "id": "ruyi-linux-arm64",
       "type": "file",
-      "url": "https://github.com/ruyisdk/ruyi/releases/download/0.54.0/ruyi-0.54.0.arm64",
-      "sha256": "e084e3ccfcb300b758a6d443202d8a47c9426e6d510944b7fbc3cf2ddbd328c5",
-      "path": ".cache/resources/ruyi-0.54.0.arm64"
+      "url": "https://github.com/ruyisdk/ruyi/releases/download/1.0.0/ruyi-1.0.0.arm64",
+      "sha256": "a50b2bb43ee7ec1e9175026847af9bcf63ce46a7c8226b7b382b52231113ffe4",
+      "path": ".cache/resources/ruyi-1.0.0.arm64"
     },
     {
       "id": "ruyi-linux-x64",
       "type": "file",
-      "url": "https://github.com/ruyisdk/ruyi/releases/download/0.54.0/ruyi-0.54.0.amd64",
-      "sha256": "8c5aa27a46fa7b65642c578bd6590a2f5310fe90db7841dbab135aea9ef3ef6e",
-      "path": ".cache/resources/ruyi-0.54.0.amd64"
+      "url": "https://github.com/ruyisdk/ruyi/releases/download/1.0.0/ruyi-1.0.0.amd64",
+      "sha256": "da6d54ebc1b49ca11b3f9b139dadf324d6535fe7a19d2f8e6987db1962bff4e8",
+      "path": ".cache/resources/ruyi-1.0.0.amd64"
     },
     {
       "id": "ruyi-linux-riscv64",
       "type": "file",
-      "url": "https://github.com/ruyisdk/ruyi/releases/download/0.54.0/ruyi-0.54.0.riscv64",
-      "sha256": "3b747f6f9ce014132ad4af9b4b5f39c8b45840f7a55a6762f80f0089e5e66277",
-      "path": ".cache/resources/ruyi-0.54.0.riscv64"
+      "url": "https://github.com/ruyisdk/ruyi/releases/download/1.0.0/ruyi-1.0.0.riscv64",
+      "sha256": "7afd02cff840ce19edd5cf39fd6eba9f73444f9e479c43eed3ffd9b7db3c9bc7",
+      "path": ".cache/resources/ruyi-1.0.0.riscv64"
     }
   ],
   "ruyi": {
-    "version": "0.54.0",
+    "version": "1.0.0",
     "targets": [
       {
         "platform": "linux",
@@ -159,14 +159,14 @@
     {
       "id": "kendryte747.canmv-vscode",
       "defaultDisabled": true,
-      "version": "0.9.10",
+      "version": "0.9.11",
       "source": "build",
       "resource": "canmv-source",
       "sourceDirectory": "extension"
     },
     {
       "id": "RuyiSDK.ruyisdk-vscode-extension",
-      "version": "0.1.7",
+      "version": "1.0.0",
       "source": "prebuilt",
       "resource": "ruyisdk-extension"
     },
@@ -179,7 +179,7 @@
     },
     {
       "id": "MS-CEINTL.vscode-language-pack-zh-hans",
-      "version": "1.126.0",
+      "version": "1.131.0",
       "source": "prebuilt",
       "resource": "zh-hans-language-pack"
     },
@@ -193,7 +193,7 @@
     {
       "id": "jmwerk.sftpresso",
       "defaultDisabled": true,
-      "version": "1.33.0",
+      "version": "1.43.0",
       "source": "prebuilt",
       "resource": "sftpresso-extension"
     },

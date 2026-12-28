@@ -5,7 +5,7 @@ const fs = require('node:fs')
 const path = require('node:path')
 const AdmZip = require('adm-zip')
 const {
-  validateVersion, TARGETS, ROOT, config, writeJson, verifyArchitecture,
+  validateDependencyVersion, TARGETS, ROOT, config, writeJson, verifyArchitecture,
   resourceById, resourcePath,
 } = require('./package-utils')
 const { run } = require('./utils')
@@ -19,7 +19,7 @@ function validateExtensions(extensions = config.extensions) {
     if (!extension || !/^[\w-]+\.[\w-]+$/.test(extension.id || '')) {
       throw new Error('Invalid extension id')
     }
-    validateVersion(extension.version)
+    validateDependencyVersion(extension.version)
     const id = extension.id.toLowerCase()
     if (ids.has(id)) {
       throw new Error(`Duplicate extension id: ${extension.id}`)

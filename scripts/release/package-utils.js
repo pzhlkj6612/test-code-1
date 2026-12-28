@@ -26,6 +26,13 @@ function targetFor(platform, arch) {
 }
 
 function validateVersion(version) {
+  if (typeof version !== 'string' || !/^(?:0|[1-9]\d*)(?:\.(?:0|[1-9]\d*)){2}(?:-beta\.(?:0|[1-9]\d*))?$/.test(version)) {
+    throw new Error(`Invalid release version: ${version}. Expected X.Y.Z or X.Y.Z-beta.N`)
+  }
+  return version
+}
+
+function validateDependencyVersion(version) {
   if (typeof version !== 'string' || !/^\d+\.\d+\.\d+(?:-[a-zA-Z0-9]+(?:[.-][a-zA-Z0-9]+)*)?$/.test(version)) {
     throw new Error(`Invalid release version: ${version}`)
   }
@@ -105,7 +112,7 @@ function validateRuyi(ruyi = config.ruyi) {
   if (!ruyi || typeof ruyi !== 'object' || Array.isArray(ruyi)) {
     throw new Error('Invalid ruyi configuration')
   }
-  validateVersion(ruyi.version)
+  validateDependencyVersion(ruyi.version)
   if (!Array.isArray(ruyi.targets) || ruyi.targets.length === 0) {
     throw new Error('Expected nonempty ruyi targets array')
   }
@@ -209,6 +216,7 @@ function verifyArchitecture(file, target) {
 }
 
 module.exports = {
+  validateDependencyVersion,
   ROOT, TARGETS, config, metadata, targetFor, validateVersion, resourceForTarget, resourceById,
   resourcePath, validateResources, validateRuyi, ruyiForTarget, archiveRoot, outputAsset,
   parseChecksum, writeJson, macExecutable, verifyArchitecture,

@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: 'Version to publish, matching config/release.json (without a v prefix). Omitting this field will not produce any release.'
+        description: 'Version to publish (X.Y.Z or X.Y.Z-beta.N), matching config/release.json. Leave empty to build without publishing.'
         required: false
         type: string
 
@@ -266,6 +266,6 @@ jobs:
           target_commitish: ${{ github.sha }}
           files: release-assets/*
           draft: false
-          prerelease: false
-          make_latest: true
+          prerelease: ${{ contains(inputs.version, '-beta.') }}
+          make_latest: ${{ !contains(inputs.version, '-beta.') }}
           fail_on_unmatched_files: true

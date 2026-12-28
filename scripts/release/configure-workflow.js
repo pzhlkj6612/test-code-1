@@ -2,7 +2,7 @@
 'use strict'
 
 const fs = require('node:fs')
-const { TARGETS, validateResources, validateRuyi } = require('./package-utils')
+const { TARGETS, config, validateVersion, validateResources, validateRuyi } = require('./package-utils')
 const { validateReleaseRequest } = require('./release')
 const { createProgram, runCli } = require('./cli')
 
@@ -20,6 +20,7 @@ function parseArguments(argv, output) {
 
 function main(argv) {
   const { output, event, ref, defaultBranch, requestedVersion } = parseArguments(argv)
+  validateVersion(config.releaseVersion)
   validateResources()
   validateRuyi()
   if (event === 'workflow_dispatch' && requestedVersion) {

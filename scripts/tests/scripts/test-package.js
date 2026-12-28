@@ -257,17 +257,19 @@ test('release matrix maps all six targets to configured file resources', () => {
     assert.equal(path.basename(input.path).endsWith('.tar.gz'), target.platform === 'linux')
     assert.match(input.sha256, /^[a-f0-9]{64}$/)
     assert.equal(resourcePath(input), path.resolve(path.join(__dirname, '../../..'), input.path))
-    assert.equal(archiveRoot(target, '1.2.3-ruyi.1'), `ruyisdk-ide-${target.platform}-${target.arch}-1.2.3-ruyi.1`)
-    assert.ok(outputAsset(target, '1.2.3-ruyi.1').includes('1.2.3-ruyi.1'))
+    assert.equal(archiveRoot(target, '1.2.3-beta.1'), `ruyisdk-ide-${target.platform}-${target.arch}-1.2.3-beta.1`)
+    assert.ok(outputAsset(target, '1.2.3-beta.1').includes('1.2.3-beta.1'))
   }
   assert.equal(outputAsset(TARGETS[0], '1.2.3'), 'ruyisdk-ide-darwin-arm64-1.2.3-unsigned.dmg')
 })
 
-test('release version cannot inject paths, flags or shell syntax', () => {
-  for (const value of ['1.2.3', '1.135.06055-ruyi.1']) {
+test('release versions must be stable or numbered betas', () => {
+  for (const value of ['1.2.3', '0.0.0-beta.0', '0.3.2799-beta.12']) {
     assert.equal(validateVersion(value), value)
   }
-  for (const value of ['', '../1.2.3', '--draft', 'v1.2.3', '1.2.3;echo', '1.2.3\n', undefined]) {
+  for (const value of ['', '../1.2.3', '--draft', 'v1.2.3', '1.2.3;echo', '1.2.3\n', undefined,
+    '01.2.3', '1.02.3', '1.2.03', '1.2.3-beta', '1.2.3-beta.01', '1.2.3-beta.x', '1.2.3-beta.1.2',
+    '1.2.3-rc.1', '1.2.3-ruyi.1', '1.2.3+build', '1.2.3-BETA.1']) {
     assert.throws(() => validateVersion(value), /Invalid release version/)
   }
 })

@@ -4,7 +4,7 @@
 
 RuyiSDK IDE 是一款基于 [VSCodium](https://vscodium.com/) 的 RISC-V 集成开发环境。你可以在电脑上编写并交叉编译程序，上传到开发板运行，再从本地编辑器远程调试。你也可以直接在 64 位 RISC-V Linux 系统上运行 IDE。
 
-![RuyiSDK IDE 中打开的 CoreMark 源码，侧栏显示已激活的 Ruyi 虚拟环境，开发板选择器中高亮显示 Banana Pi BPI-SM10](image/board-zh-cn.webp)
+<img src="image/board-zh-cn.webp" width="800" alt="RuyiSDK IDE 中打开的 CoreMark 源码，侧栏显示已激活的 Ruyi 虚拟环境，开发板选择器中高亮显示 Banana Pi BPI-SM10">
 
 如需了解 RuyiSDK 的用法，请查阅[我们的文档](https://ruyisdk.org/)。
 

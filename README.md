@@ -4,7 +4,7 @@ English | [简体中文](README.zh-CN.md)
 
 RuyiSDK IDE is a RISC-V development environment based on [VSCodium](https://vscodium.com/). Write and cross-compile code on your computer, transfer it to a development board, and debug it from the editor. You can also run the IDE directly on 64-bit RISC-V Linux.
 
-![CoreMark source code in RuyiSDK IDE with an active Ruyi virtual environment and Banana Pi BPI-SM10 highlighted in the board picker](image/board-en.webp)
+<img src="image/board-en.webp" width="800" alt="CoreMark source code in RuyiSDK IDE with an active Ruyi virtual environment and Banana Pi BPI-SM10 highlighted in the board picker">
 
 To learn how to use RuyiSDK, see the [RuyiSDK documentation](https://ruyisdk.org/en/).
 

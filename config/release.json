@@ -86,6 +86,13 @@
       "path": ".cache/resources/MS-CEINTL.vscode-language-pack-zh-hans-1.131.0.vsix"
     },
     {
+      "id": "clangd-extension",
+      "type": "file",
+      "url": "https://open-vsx.org/api/llvm-vs-code-extensions/vscode-clangd/0.6.0/file/llvm-vs-code-extensions.vscode-clangd-0.6.0.vsix",
+      "sha256": "32030694fa6c0ef438f4e4219f84677cd32f603c7faa4c71a283efc1f5b51751",
+      "path": ".cache/resources/llvm-vs-code-extensions.vscode-clangd-0.6.0.vsix"
+    },
+    {
       "id": "cdt-gdb-extension",
       "type": "file",
       "url": "https://github.com/eclipse-cdt-cloud/cdt-gdb-vscode/releases/download/v3.0.0/cdt-gdb-vscode-3.0.0.vsix",
@@ -182,6 +189,12 @@
       "version": "1.131.0",
       "source": "prebuilt",
       "resource": "zh-hans-language-pack"
+    },
+    {
+      "id": "llvm-vs-code-extensions.vscode-clangd",
+      "version": "0.6.0",
+      "source": "prebuilt",
+      "resource": "clangd-extension"
     },
     {
       "id": "eclipse-cdt.cdt-gdb-vscode",

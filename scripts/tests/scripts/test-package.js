@@ -56,9 +56,9 @@ test('pinned resources and extension resource references are provider-neutral', 
   assert.deepEqual(validateExtensions().map(extension => extension.id), [
     'kendryte747.canmv-vscode', 'RuyiSDK.ruyisdk-vscode-extension', 'ms-pyright.pyright',
     'MS-CEINTL.vscode-language-pack-zh-hans', 'eclipse-cdt.cdt-gdb-vscode', 'jmwerk.sftpresso',
-    'jeanp413.open-remote-ssh',
+    'jeanp413.open-remote-ssh', 'saoudrizwan.claude-dev',
   ])
-  assert.equal(validateResources().length, 16)
+  assert.equal(validateResources().length, 17)
   assert.equal(validateRuyi().version, config.ruyi.version)
   const [source, prebuilt] = config.extensions
   for (const defaultDisabled of [true, false, undefined]) {
@@ -307,7 +307,8 @@ test('product identity is isolated without losing licenses, remote downloads or 
   assert.equal(result.serverDataFolderName, '.ruyisdk-ide-server')
   assert.deepEqual(result.checksums, { file: 'hash' })
   assert.deepEqual(result.builtInExtensionsEnabledWithAutoUpdates,
-    ['existing', 'RuyiSDK.ruyisdk-vscode-extension', 'MS-CEINTL.vscode-language-pack-zh-hans', 'jeanp413.open-remote-ssh'])
+    ['existing', 'RuyiSDK.ruyisdk-vscode-extension', 'MS-CEINTL.vscode-language-pack-zh-hans',
+      'jeanp413.open-remote-ssh', 'saoudrizwan.claude-dev'])
   assert.deepEqual(result.defaultDisabledExtensions, [
     'kendryte747.canmv-vscode', 'ms-pyright.pyright', 'eclipse-cdt.cdt-gdb-vscode', 'jmwerk.sftpresso',
   ])

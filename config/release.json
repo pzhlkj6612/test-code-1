@@ -107,6 +107,13 @@
       "path": ".cache/resources/jeanp413.open-remote-ssh-0.6.2.vsix"
     },
     {
+      "id": "cline-extension",
+      "type": "file",
+      "url": "https://open-vsx.org/api/saoudrizwan/claude-dev/4.1.30/file/saoudrizwan.claude-dev-4.1.30.vsix",
+      "sha256": "73f3977fff0746239c4d1084d25168e78b7d9777cff014c726e8cece2b9bec87",
+      "path": ".cache/resources/saoudrizwan.claude-dev-4.1.30.vsix"
+    },
+    {
       "id": "ruyi-linux-arm64",
       "type": "file",
       "url": "https://github.com/ruyisdk/ruyi/releases/download/0.54.0/ruyi-0.54.0.arm64",
@@ -195,6 +202,12 @@
       "version": "0.6.2",
       "source": "prebuilt",
       "resource": "open-remote-ssh-extension"
+    },
+    {
+      "id": "saoudrizwan.claude-dev",
+      "version": "4.1.30",
+      "source": "prebuilt",
+      "resource": "cline-extension"
     }
   ]
 }

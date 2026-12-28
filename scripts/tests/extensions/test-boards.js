@@ -70,13 +70,17 @@ function fixture(selection = [], workspaceFolders = [{}], language = 'en') {
       showErrorMessage: msg => f.events.push(['error', msg]),
     },
     l10n: { t: (text, ...values) => {
-      if (language === 'en') assert.ok(zh[text], `Missing translation: ${text}`)
+      if (language === 'en') {
+        assert.ok(zh[text], `Missing translation: ${text}`)
+      }
       return text.replace(/\{(\d+)\}/g, (_, index) => values[index])
     } },
   }
   const mod = { exports: {} }
   load(mod, (id) => {
-    if (id === './l10n/bundle.l10n.zh-cn.json') return zh
+    if (id === './l10n/bundle.l10n.zh-cn.json') {
+      return zh
+    }
     assert.equal(id, 'vscode')
     return api
   })

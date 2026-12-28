@@ -6,13 +6,13 @@ const test = require('node:test')
 const vm = require('node:vm')
 const { patchExtensionEnablementCommands } = require('../../release/patch-enablement-commands')
 
-// Representative fragments from 1.126.04524, joined at statement boundaries.
+// Representative fragments from 1.143.17232, joined at statement boundaries.
 const enablementCommandsFixture = [
-  'var Ht=xe("extensionService"),Hki;',
-  '(function(i){i[i.DisabledGlobally=10]="DisabledGlobally",i[i.DisabledWorkspace=11]="DisabledWorkspace",i[i.EnabledGlobally=12]="EnabledGlobally",i[i.EnabledWorkspace=13]="EnabledWorkspace"})(Hki||(Hki={}));',
+  'var Ht=xe("extensionService");',
+  'class Service{_getUserEnablementState(e){if(this.hasWorkspace){if(this._getWorkspaceEnabledExtensions().filter(t=>xt(t,e))[0])return 13;if(this._getWorkspaceDisabledExtensions().filter(t=>xt(t,e))[0])return 11}return this._isDisabledGlobally(e)?10:12}}',
   'var ra=xe("extensionEnablementService");',
   'Be.registerCommand({id:"workbench.extensions.uninstallExtension",metadata:{description:d(12778,null),args:[{name:d(12779,null),schema:{type:"string"}}]},handler:async(i,e)=>{if(!e)throw new Error(d(12780,null));',
-  'const t=i.get(Ml),s=await t.getInstalled(),[n]=s.filter(o=>xt(o.identifier,{id:e}));if(!n)throw new Error(d(12781,null,e));if(n.isBuiltin)throw new Error(d(12782,null,e));try{await t.uninstall(n)}catch(o){throw At(o),o}}}),',
+  'let t=i.get(Ml),s=await t.getInstalled(),[n]=s.filter(o=>xt(o.identifier,{id:e}));if(!n)throw new Error(d(12781,null,e));if(n.isBuiltin)throw new Error(d(12782,null,e));try{await t.uninstall(n)}catch(o){throw At(o),o}}});',
   'Be.registerCommand({id:"workbench.extensions.search",metadata:{description:d(12783,null),args:[{name:d(12784,null),schema:{type:"string"}}]},handler:async(i,e="")=>i.get(Yi).openSearch(e)});',
 ].join('')
 
@@ -76,7 +76,8 @@ if (require.main === module) {
       assert.throws(() => patchExtensionEnablementCommands(source.replace(name, '_')), /found 0/)
     }
     assert.throws(() => patchExtensionEnablementCommands(source + source), /found 2/)
-    assert.throws(() => patchExtensionEnablementCommands(source.replace('}),Be.registerCommand', '}),other(),Be.registerCommand')), /adjacent/)
+    assert.throws(() => patchExtensionEnablementCommands(source.replace('});Be.registerCommand', '});other();Be.registerCommand')), /adjacent/)
+    assert.throws(() => patchExtensionEnablementCommands(source.replace('10:12', '12:10')), /user enablement states/)
     assert.throws(() => patchExtensionEnablementCommands(patchExtensionEnablementCommands(source)), /already present/)
   })
 

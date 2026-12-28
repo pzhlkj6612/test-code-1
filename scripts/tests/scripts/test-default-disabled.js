@@ -9,10 +9,10 @@ const { patchDefaultDisabledExtensions: patch } = require('../../release/patch-d
 // Reduced from the pinned desktop bundle. probe() stands for the earliest startup consumer.
 const defaultDisabledFixture = `
 class FixtureGlobal {
-getDisabledExtensions(){return this.read()}_addToDisabledExtensions(e){const t=this.getDisabledExtensions();return t.every(s=>!At(s,e))?(t.push(e),this._setDisabledExtensions(t),!0):!1}
+getDisabledExtensions(){return this.read()}_addToDisabledExtensions(e){let t=this.getDisabledExtensions();return t.every(s=>!At(s,e))?(t.push(e),this._setDisabledExtensions(t),!0):!1}
 }
 class FixtureWorkbench extends Object {
-constructor(e,t,s,k){super(),this.storageService=e,this.globalExtensionEnablementService=t,this.contextService=s,s.probe(),this._chatExtensionId=k.defaultChatAgent?.chatExtensionId.toLowerCase(),this._sessionsWindowAllowedExtensions=new Set((k.sessionsWindowAllowedExtensions??[]).map(W=>W.toLowerCase())),this.ensureChatExtensionInitialDisabledState()}ensureChatExtensionInitialDisabledState(){}
+constructor(e,t,s,k){super();this.storageService=e;this.globalExtensionEnablementService=t;this.contextService=s,s.probe(),this._chatExtensionId=k.defaultChatAgent?.chatExtensionId.toLowerCase(),this._sessionsWindowAllowedExtensions=new Set((k.sessionsWindowAllowedExtensions??[]).map(W=>W.toLowerCase())),this.ensureChatExtensionInitialDisabledState()}ensureChatExtensionInitialDisabledState(){}
 _getUserEnablementState(e){return this.contextService.state(e)}_computeEnablementState(e,t,s,n){n=n??new Map;let o=n.get(e);if(o!==void 0)return o;e.identifier.id.toLowerCase()===this._chatExtensionId&&this.ensureChatExtensionInitialDisabledState(),o=this._getUserEnablementState(e.identifier);return o}
 }
 `

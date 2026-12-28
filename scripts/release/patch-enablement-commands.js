@@ -80,7 +80,7 @@ function patchExtensionEnablementCommands(source) {
   const uninstall = one('uninstallExtension registration', [
     registration, `uninstallExtension",${metadata},`,
     String.raw`handler:async\((?<a>${ident}),(?<id>${ident})\)=>\{if\(!\k<id>\)throw new Error\(${ident}\(\d+,null\)\);`,
-    String.raw`const (?<m>${ident})=\k<a>\.get\((?<management>${ident})\),(?<list>${ident})=await \k<m>\.getInstalled\(\),`,
+    String.raw`let (?<m>${ident})=\k<a>\.get\((?<management>${ident})\),(?<list>${ident})=await \k<m>\.getInstalled\(\),`,
     String.raw`\[(?<ext>${ident})\]=\k<list>\.filter\((?<e>${ident})=>(?<same>${ident})\(\k<e>\.identifier,\{id:\k<id>\}\)\);`,
     String.raw`if\(!\k<ext>\)throw new Error\(${ident}\(\d+,null,\k<id>\)\);`,
     String.raw`if\(\k<ext>\.isBuiltin\)throw new Error\(${ident}\(\d+,null,\k<id>\)\);`,
@@ -91,13 +91,20 @@ function patchExtensionEnablementCommands(source) {
     String.raw`handler:async\((?<a>${ident}),(?<q>${ident})=""\)=>\k<a>\.get\((?<workbench>${ident})\)\.openSearch\(\k<q>\)\}\);`,
   ].join(''))
   const { registry, management, same } = uninstall.groups
-  if (uninstall.index + uninstall[0].length + 1 !== search.index || source[search.index - 1] !== ',' || registry !== search.groups.registry) {
+  if (uninstall.index + uninstall[0].length + 1 !== search.index || source[search.index - 1] !== ';' || registry !== search.groups.registry) {
     throw new Error('Expected adjacent uninstallExtension and extensions.search registrations on the same registry')
   }
   const token = name => one(name, String.raw`(?:var |,)(?<token>${ident})=${ident}\("${name}"\)`).groups.token
   const runtime = token('extensionService')
   const enablement = token('extensionEnablementService')
-  const states = one('EnablementState enum', String.raw`(?<v>${ident})\[\k<v>\.DisabledGlobally=10\]="DisabledGlobally",\k<v>\[\k<v>\.DisabledWorkspace=11\]="DisabledWorkspace",\k<v>\[\k<v>\.EnabledGlobally=12\]="EnabledGlobally",\k<v>\[\k<v>\.EnabledWorkspace=13\]="EnabledWorkspace"\}\)\((?<states>${ident})\|\|\(\k<states>=\{\}\)\)`).groups.states
+  // VSCodium 1.143 inlines EnablementState. Verify the mapping at its use site.
+  one('user enablement states', [
+    String.raw`_getUserEnablementState\((?<id>${ident})\)\{if\(this\.hasWorkspace\)\{`,
+    String.raw`if\(this\._getWorkspaceEnabledExtensions\(\)\.filter\((?<e>${ident})=>${ident}\(\k<e>,\k<id>\)\)\[0\]\)return 13;`,
+    String.raw`if\(this\._getWorkspaceDisabledExtensions\(\)\.filter\((?<d>${ident})=>${ident}\(\k<d>,\k<id>\)\)\[0\]\)return 11\}`,
+    String.raw`return this\._isDisabledGlobally\(\k<id>\)\?10:12\}`,
+  ].join(''))
+  const states = JSON.stringify({ DisabledGlobally: 10, DisabledWorkspace: 11, EnabledGlobally: 12, EnabledWorkspace: 13 })
   const args = [registry, management, search.groups.workbench, enablement, runtime, same, states]
   return source.slice(0, search.index) + `(${register})(${args.join(',')}),` + source.slice(search.index)
 }

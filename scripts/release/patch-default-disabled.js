@@ -53,12 +53,12 @@ function patchDefaultDisabledExtensions(source) {
     }
     return matches[0]
   }
-  const start = one('constructor', /constructor\(([$\w,]+)\)\{super\(\),this\.storageService=([$\w]+),this\.globalExtensionEnablementService=([$\w]+),(?=this\.contextService=)/g)
+  const start = one('constructor', /constructor\(([$\w,]+)\)\{super\(\);this\.storageService=([$\w]+);this\.globalExtensionEnablementService=([$\w]+);(?=this\.contextService=)/g)
   const product = one('product', /this\._chatExtensionId=([$\w]+)\.defaultChatAgent\?\.chatExtensionId\.toLowerCase\(\),this\._sessionsWindowAllowedExtensions=new Set\(\(\1\.sessionsWindowAllowedExtensions\?\?\[\]\)/g)
   const end = one('constructor end', /,this\.ensureChatExtensionInitialDisabledState\(\)\}ensureChatExtensionInitialDisabledState\(\)\{/g)
   const lookup = one('enablement lookup', /\}_computeEnablementState\(([$\w]+),[$\w]+,[$\w]+,([$\w]+)\)\{(?=\2=\2\?\?new Map;let ([$\w]+)=\2\.get\(\1\);if\(\3!==void 0\)return \3;\1\.identifier\.id\.toLowerCase\(\)===this\._chatExtensionId)/g)
   // Pin the synchronous global read/modify/write path, not the Promise-returning workbench wrapper.
-  one('synchronous writer', /\}_addToDisabledExtensions\(([$\w]+)\)\{const ([$\w]+)=this\.getDisabledExtensions\(\);return \2\.every\(([$\w]+)=>![$\w]+\(\3,\1\)\)\?\(\2\.push\(\1\),this\._setDisabledExtensions\(\2\),!0\):!1\}/g)
+  one('synchronous writer', /\}_addToDisabledExtensions\(([$\w]+)\)\{let ([$\w]+)=this\.getDisabledExtensions\(\);return \2\.every\(([$\w]+)=>![$\w]+\(\3,\1\)\)\?\(\2\.push\(\1\),this\._setDisabledExtensions\(\2\),!0\):!1\}/g)
   const params = start[1].split(',')
   if (start.index >= product.index || product.index >= end.index || end.index >= lookup.index || params.at(-1) !== product[1]
     || params[0] !== start[2] || params[1] !== start[3] || source.slice(start.index + 1, end.index).includes('constructor(')) {

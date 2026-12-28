@@ -214,7 +214,7 @@ function installation(root) {
   fs.writeFileSync(path.join(root, 'out', workbench), source)
   fs.writeFileSync(path.join(root, 'out/bootstrap-fork.js'), bootstrap)
   fs.writeFileSync(path.join(root, 'out/cli.js'), bootstrap)
-  fs.writeFileSync(path.join(root, 'out/main.js'), main)
+  fs.writeFileSync(path.join(root, 'out/mainImpl.js'), main)
   fs.writeFileSync(path.join(root, 'out/other.js'), 'unchanged')
   const hash = content => crypto.createHash('sha256').update(content).digest('base64').replace(/=+$/, '')
   const product = { nameShort: 'RuyiSDK IDE', checksums: { [workbench]: hash(source), 'other.js': hash('unchanged') } }
@@ -233,12 +233,12 @@ test('intentional patch updates only its checksum and preserves integrity checki
     fs.readFileSync(path.join(root, 'out', RUYI_PATH_MODULE), 'utf8'),
     fs.readFileSync(RUYI_PATH_SOURCE, 'utf8'),
   )
-  for (const file of ['bootstrap-fork.js', 'cli.js', 'main.js']) {
+  for (const file of ['bootstrap-fork.js', 'cli.js', 'mainImpl.js']) {
     const content = fs.readFileSync(path.join(root, 'out', file), 'utf8')
     assert.ok(content.includes(`from"./${RUYI_PATH_MODULE}"`))
     assert.match(content, /_RUYISDK_APPEND_RUYI_PATH/)
   }
-  assert.match(fs.readFileSync(path.join(root, 'out/main.js'), 'utf8'), /_RUYISDK_APPEND_RUYI_PATH\?\.\(\$\)/)
+  assert.match(fs.readFileSync(path.join(root, 'out/mainImpl.js'), 'utf8'), /_RUYISDK_APPEND_RUYI_PATH\?\.\(\$\)/)
   assert.equal(updated.checksums[workbench], hash(Buffer.from(patched)))
   assert.notEqual(updated.checksums[workbench], product.checksums[workbench])
   assert.equal(updated.checksums['other.js'], product.checksums['other.js'])

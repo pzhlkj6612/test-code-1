@@ -439,7 +439,7 @@ test('shared overlay patches integrity and bundles the home launcher for all pla
     fs.writeFileSync(path.join(app, 'out', workbench), source)
     fs.writeFileSync(path.join(app, 'out/bootstrap-fork.js'), bootstrap)
     fs.writeFileSync(path.join(app, 'out/cli.js'), bootstrap)
-    fs.writeFileSync(path.join(app, 'out/main.js'), main)
+    fs.writeFileSync(path.join(app, 'out/mainImpl.js'), main)
     const hash = crypto.createHash('sha256').update(source).digest('base64').replace(/=+$/, '')
     fs.writeFileSync(path.join(app, 'product.json'), JSON.stringify({
       checksums: { [workbench]: hash }, builtInExtensionsEnabledWithAutoUpdates: [],
@@ -458,7 +458,7 @@ test('shared overlay patches integrity and bundles the home launcher for all pla
       fs.readFileSync(path.join(app, 'out', RUYI_PATH_MODULE), 'utf8'),
       fs.readFileSync(RUYI_PATH_SOURCE, 'utf8'),
     )
-    for (const file of ['bootstrap-fork.js', 'cli.js', 'main.js']) {
+    for (const file of ['bootstrap-fork.js', 'cli.js', 'mainImpl.js']) {
       assert.match(fs.readFileSync(path.join(app, 'out', file), 'utf8'), /_RUYISDK_APPEND_RUYI_PATH/)
     }
     assert.equal(JSON.parse(fs.readFileSync(path.join(app, 'package.json'), 'utf8')).name, 'RuyiSDK IDE')

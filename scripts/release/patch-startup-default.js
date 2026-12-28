@@ -68,7 +68,7 @@ function patchShellEnvRuyiPath(source) {
 
 function patchLocale(source) {
   const fallback = /\.locale\.toLowerCase\(\):void 0(?=\})/g
-  const lookup = /const ([\w$]+)=await ([\w$]+\([\w$]+\));(?=if\(!\1\)return [\w$]+\(([\w$]+),[\w$]+,[\w$]+\);const [\w$]+=[\w$]+\(\1,\3\);)/g
+  const lookup = /let ([\w$]+)=await ([\w$]+\([\w$]+\));(?=if\(!\1\)return [\w$]+\(([\w$]+),[\w$]+,[\w$]+\);let [\w$]+=[\w$]+\(\1,\3\);)/g
   if ([...source.matchAll(fallback)].length !== 1 || [...source.matchAll(lookup)].length !== 1) {
     throw new Error('Expected one locale fallback and language pack lookup. Review the upstream bundle before packaging.')
   }
@@ -82,7 +82,7 @@ const BUNDLES = [
     patchExtensionEnablementCommands].reduce((bundle, patch) => patch(bundle), source)],
   ['bootstrap-fork.js', patchRuyiPath],
   ['cli.js', patchRuyiPath],
-  ['main.js', source => patchLocale(patchShellEnvRuyiPath(patchRuyiPath(source)))],
+  ['mainImpl.js', source => patchLocale(patchShellEnvRuyiPath(patchRuyiPath(source)))],
 ]
 
 function patchInstallation(appRoot) {

@@ -17,7 +17,7 @@ const canmvIds = ['kendryte747.canmv-vscode', 'ms-pyright.pyright']
 const sm10Ids = ['eclipse-cdt.cdt-gdb-vscode', 'jmwerk.sftpresso']
 const byId = id => items => items.find(item => item.id === id)
 
-function fixture(selection = [], workspaceFolders = [{}]) {
+function fixture(selection = [], workspaceFolders = [{}], language = 'en') {
   const f = { selection, events: [], picks: 0, commands: [enable, disable], pick: byId('canmv-k230'), result: () => ({ requiresRestart: false }) }
   const status = {
     show() {
@@ -26,6 +26,7 @@ function fixture(selection = [], workspaceFolders = [{}]) {
     dispose() {},
   }
   const api = {
+    env: { language },
     ThemeIcon: class {
       constructor(id) {
         this.id = id
@@ -69,12 +70,13 @@ function fixture(selection = [], workspaceFolders = [{}]) {
       showErrorMessage: msg => f.events.push(['error', msg]),
     },
     l10n: { t: (text, ...values) => {
-      assert.ok(zh[text], `Missing translation: ${text}`)
+      if (language === 'en') assert.ok(zh[text], `Missing translation: ${text}`)
       return text.replace(/\{(\d+)\}/g, (_, index) => values[index])
     } },
   }
   const mod = { exports: {} }
   load(mod, (id) => {
+    if (id === './l10n/bundle.l10n.zh-cn.json') return zh
     assert.equal(id, 'vscode')
     return api
   })
@@ -107,6 +109,15 @@ test('standalone command has English and zh-cn manifest strings', () => {
       assert.ok(strings[key.slice(1, -1)])
     }
   }
+})
+
+test('built-in boards use bundled Chinese when the language pack omits them', () => {
+  const f = fixture([], [], 'zh-cn')
+  assert.match(f.status.text, /开发板：打开文件夹/)
+  f.setFolders([{}])
+  assert.match(f.status.text, /选择开发板/)
+  const selected = fixture(['bpi-sm10'], [{}], 'zh-Hans')
+  assert.match(selected.status.text, /开发板：Banana Pi BPI-SM10/)
 })
 
 test('board groups retain shared dependencies and deduplicate commands', () => {

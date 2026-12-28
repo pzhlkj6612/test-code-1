@@ -27,23 +27,28 @@ function extensionDelta(previous, next) {
 }
 
 function activate(context) {
+  // Built-ins normally get translations from the IDE language pack, which omits this extension.
+  const fallback = !vscode.l10n.bundle && /^(zh-cn|zh-hans)$/i.test(vscode.env.language)
+    ? require('./l10n/bundle.l10n.zh-cn.json')
+    : undefined
+  const t = (message, ...args) => vscode.l10n.t(fallback?.[message] ?? message, ...args)
   const status = vscode.window.createStatusBarItem('workspaceBoards', vscode.StatusBarAlignment.Left, 101)
-  status.name = vscode.l10n.t('Workspace Boards')
+  status.name = t('Workspace Boards')
   const getSelection = () => context.workspaceState.get(selectionKey, [])
   const savedBoards = ids => ids.map(id => boards.find(board => board.id === id)).filter(Boolean)
 
   function refreshStatus() {
     if (!vscode.workspace.workspaceFolders?.length) {
-      status.text = `$(circuit-board) ${vscode.l10n.t('Boards: Open Folder...')}`
-      status.tooltip = vscode.l10n.t('Open a workspace folder before selecting a board.')
+      status.text = `$(circuit-board) ${t('Boards: Open Folder...')}`
+      status.tooltip = t('Open a workspace folder before selecting a board.')
       status.command = 'vscode.openFolder'
     } else {
       const [current] = savedBoards(getSelection())
-      const label = current ? vscode.l10n.t('Board: {0}', current.label) : vscode.l10n.t('Select Board')
+      const label = current ? t('Board: {0}', current.label) : t('Select Board')
       status.text = `$(circuit-board) ${label} $(chevron-down)`
       status.tooltip = current
-        ? vscode.l10n.t('Change workspace board (selected: {0})', current.label)
-        : vscode.l10n.t('Select workspace board (none selected)')
+        ? t('Change workspace board (selected: {0})', current.label)
+        : t('Select workspace board (none selected)')
       status.command = switchCommand
     }
     status.accessibilityInformation = { label: status.tooltip, role: 'button' }
@@ -57,12 +62,12 @@ function activate(context) {
     busy = true
     try {
       if (!vscode.workspace.workspaceFolders?.length) {
-        void vscode.window.showInformationMessage(vscode.l10n.t('Open a workspace folder before selecting a board.'))
+        void vscode.window.showInformationMessage(t('Open a workspace folder before selecting a board.'))
         return
       }
       const commands = await vscode.commands.getCommands(true)
       if (!commands.includes(enable) || !commands.includes(disable)) {
-        void vscode.window.showInformationMessage(vscode.l10n.t('Automatic board switching requires RuyiSDK IDE. Manage workspace extensions in the Extensions view instead.'))
+        void vscode.window.showInformationMessage(t('Automatic board switching requires RuyiSDK IDE. Manage workspace extensions in the Extensions view instead.'))
         return
       }
 
@@ -73,14 +78,14 @@ function activate(context) {
         const items = boards.map(board => ({ ...board, iconPath: board === selected ? new vscode.ThemeIcon('check') : undefined }))
         if (selected) {
           items.push({
-            label: vscode.l10n.t('Clear Board Selection'),
-            description: vscode.l10n.t('Disable board extensions in this workspace'),
+            label: t('Clear Board Selection'),
+            description: t('Disable board extensions in this workspace'),
           })
         }
         selected = await vscode.window.showQuickPick(items, {
           canPickMany: false,
-          title: vscode.l10n.t('Workspace Boards'),
-          placeHolder: vscode.l10n.t('Select Board'),
+          title: t('Workspace Boards'),
+          placeHolder: t('Select Board'),
         })
       }
       if (!selected) {
@@ -110,7 +115,7 @@ function activate(context) {
         }
       }
     } catch (error) {
-      void vscode.window.showErrorMessage(vscode.l10n.t('Board switch failed: {0}', String(error)))
+      void vscode.window.showErrorMessage(t('Board switch failed: {0}', String(error)))
     } finally {
       busy = false
       refreshStatus()

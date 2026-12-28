@@ -612,8 +612,20 @@ test('release preflight reads saved release state without network access', () =>
   assert.equal(fs.readFileSync(outputFile, 'utf8'), `matrix=${JSON.stringify({ include: TARGETS })}\n`)
 })
 
+test('release notes warn only beta users and leave the generated changelog outside details', () => {
+  const stable = releaseNotes('1.2.3')
+  const beta = releaseNotes('1.2.3-beta.2')
+  assert.doesNotMatch(stable, /测试版|Pre-release/)
+  assert.match(beta, /^> \*\*测试版 \/ Pre-release\*\*/)
+  for (const notes of [stable, beta]) {
+    assert.match(notes, /## 安装说明.*## Installation notes.*<details>.*组件版本 \/ Component versions.*<\/details>$/s)
+  }
+})
+
 test('release notes describe configured extensions without network access', () => {
   const notes = releaseNotes()
+  assert.ok(notes.includes(`RuyiSDK IDE ${config.releaseVersion}`))
+  assert.ok(notes.includes(`VSCodium ${config.baseVersion}`))
   for (const extension of config.extensions) {
     assert.ok(notes.includes(`${extension.id} ${extension.version}`))
     if (extension.source === 'build') {

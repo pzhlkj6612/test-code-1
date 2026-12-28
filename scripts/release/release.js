@@ -66,30 +66,46 @@ async function verifyArtifacts(directory) {
   return expected
 }
 
-function releaseNotes() {
-  const version = config.releaseVersion
+function releaseNotes(version = config.releaseVersion) {
   validateVersion(version)
   const ruyi = validateRuyi()
   const extensions = validateExtensions()
   const extensionsList = extensions.map((extension) => {
     const resource = extension.source === 'build' ? resourceById(extension.resource) : undefined
-    const patched = isPatched(extension) ? ' with local patches' : ''
-    return `- ${extension.id} ${extension.version}${resource ? ` (built from ${resource.commit}${patched})` : ''}`
+    const patched = isPatched(extension) ? '，含本地补丁 / with local patches' : ''
+    return `- ${extension.id} ${extension.version}${resource ? ` (源码 / Source: \`${resource.commit}\`${patched})` : ''}`
   }).join('\n')
   const ruyiTargets = ruyi.targets.map(entry => `${entry.platform}-${entry.arch}`).join(', ')
 
-  return `RuyiSDK IDE ${version}, based on upstream editor ${config.baseVersion}.
+  const warning = version.includes('-beta.')
+    ? `> **测试版 / Pre-release**
+> 此版本仅供测试。日常使用请下载最新稳定版。
+> This build is for testing. For everyday use, download the latest stable release.
 
-Includes the RuyiSDK IDE home launcher and:
+`
+    : ''
 
+  return `${warning}## 安装说明
+
+- 根据运行 IDE 的电脑选择安装包，下载对应的 \`.sha256\` 文件校验完整性。IDE 不会自动更新，请手动安装新版本。
+- **macOS**：磁盘映像（DMG）未签名，应用仅有临时签名，未经 Apple 公证，系统可能会阻止启动。
+- **Windows**：可执行文件保留了 VSCodium 的图标和版本信息。
+
+## Installation notes
+
+- Choose the package for the computer running the IDE and verify it with the matching \`.sha256\` file. Install updates manually; the IDE does not update itself.
+- **macOS:** The DMG is unsigned. The app is ad-hoc signed and not notarized, so Gatekeeper may block it.
+- **Windows:** Executables retain VSCodium icons and embedded version information.
+
+<details>
+<summary>组件版本 / Component versions</summary>
+
+- RuyiSDK IDE ${version}
+- VSCodium ${config.baseVersion}
 ${extensionsList}
 - ruyi ${ruyi.version} (${ruyiTargets})
 
-All packages include SHA-256 checksums.
-
-**macOS arm64: the DMG is unsigned/unnotarized (the app has only an ad-hoc signature). Gatekeeper may block it.**
-Windows ZIPs retain upstream executable icons and embedded version resources.
-Editor auto-updates are disabled to prevent replacement by VSCodium; install subsequent RuyiSDK IDE releases manually.`
+</details>`
 }
 
 function parseArguments(argv, output) {

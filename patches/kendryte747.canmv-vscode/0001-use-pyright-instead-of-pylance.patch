@@ -307,9 +307,14 @@ index dd05af1..2f5d701 100644
      }
    }
  
-@@ -663,7 +663,7 @@ export class StubsService {
-         fs.cpSync(source, target, { recursive: true, dereference: true, errorOnExist: true, force: false });
+@@ -670,11 +670,11 @@ export class StubsService {
+         logWarn('Stubs', `Skipped stub entry ${source}: ${reason}`);
+       });
+       if (this.pathContains(realSource, walk.overlayRoot)) {
+-        throw new Error('the folder contains the Pylance overlay');
++        throw new Error('the folder contains the Pyright overlay');
        }
+       this.copyStubDirectory(sourceDir, realSource, overlayDir, overwrite, walk);
      } catch (err) {
 -      throw new Error(`Could not copy stub root into Pylance overlay: ${sourceDir}: ${err instanceof Error ? err.message : String(err)}`);
 +      throw new Error(`Could not copy stub root into Pyright overlay: ${sourceDir}: ${err instanceof Error ? err.message : String(err)}`);

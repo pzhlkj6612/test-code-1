@@ -187,16 +187,17 @@ test('extension identity and version checks apply to both input types', () => {
   }
 })
 
-test('built-in Chinese translations preserve manifest strings, exact IDs and existing registrations', () => {
+test('the Chinese supplement preserves exact IDs and manifest strings without changing the stock pack', () => {
   using app = fs.mkdtempDisposableSync(path.join(os.tmpdir(), 'ruyi-translations-'))
   const extensions = path.join(app.path, 'extensions')
-  const pack = path.join(extensions, 'ms-ceintl.vscode-language-pack-zh-hans')
-  const manifest = path.join(pack, 'package.json')
+  const stock = path.join(extensions, 'ms-ceintl.vscode-language-pack-zh-hans')
+  const pack = path.join(extensions, 'ruyisdk-ide.language-pack-zh-cn')
   const existing = { id: 'vscode', path: './translations/main.i18n.json' }
-  fs.mkdirSync(path.join(pack, 'translations'), { recursive: true })
-  fs.writeFileSync(manifest, JSON.stringify({
+  fs.mkdirSync(stock, { recursive: true })
+  const original = JSON.stringify({
     contributes: { localizations: [{ languageId: 'zh-cn', translations: [existing] }] },
-  }))
+  })
+  fs.writeFileSync(path.join(stock, 'package.json'), original)
   const boards = path.join(extensions, 'ruyisdk-ide.workspace-boards')
   fs.cpSync(path.join(__dirname, '../../../extensions/boards'), boards, { recursive: true })
   const extra = path.join(extensions, 'example.runtime')
@@ -206,10 +207,13 @@ test('built-in Chinese translations preserve manifest strings, exact IDs and exi
 
   registerBundledTranslations(app.path)
   registerBundledTranslations(app.path)
-  const { translations } = JSON.parse(fs.readFileSync(manifest, 'utf8')).contributes.localizations[0]
-  assert.equal(translations.length, 3)
-  const [original, runtime, board] = translations
-  assert.deepEqual(original, existing)
+  assert.equal(fs.readFileSync(path.join(stock, 'package.json'), 'utf8'), original)
+  const manifest = require(path.join(pack, 'package.json'))
+  assert.equal(`${manifest.publisher}.${manifest.name}`, path.basename(pack))
+  const [locale] = manifest.contributes.localizations
+  assert.equal(locale.languageId, 'zh-cn')
+  assert.equal(locale.translations.length, 2)
+  const [runtime, board] = locale.translations
   assert.equal(runtime.id, 'Example.runtime')
   assert.deepEqual(require(path.join(pack, runtime.path)).contents, { bundle: { Build: 'translated' } })
   assert.equal(board.id, 'ruyisdk-ide.workspace-boards')
@@ -222,22 +226,26 @@ test('built-in Chinese translations preserve manifest strings, exact IDs and exi
 test('Chinese startup refreshes stale bundled paths without dropping extra translations or locales', async () => {
   using app = fs.mkdtempDisposableSync(path.join(os.tmpdir(), 'ruyi-locale-'))
   const pack = path.join(app.path, 'extensions/ms-ceintl.vscode-language-pack-zh-hans')
+  const supplement = path.join(app.path, 'extensions/ruyisdk-ide.language-pack-zh-cn')
   const helper = path.join(app.path, 'out/ruyisdk-locale.mjs')
-  fs.mkdirSync(pack, { recursive: true })
   fs.mkdirSync(path.dirname(helper))
   fs.copyFileSync(path.join(RELEASE_DIR, 'ruyisdk-locale.mjs'), helper)
   const { withBundledChinese } = require(helper)
-  const translations = [{ id: 'vscode', path: './main.json' }]
-  const writePack = () => fs.writeFileSync(path.join(pack, 'package.json'), JSON.stringify({
-    version: '1.0.0', contributes: { localizations: [{ languageId: 'zh-cn', translations }] },
-  }))
-  writePack()
+  const writePack = (directory, translations) => {
+    fs.mkdirSync(directory, { recursive: true })
+    fs.writeFileSync(path.join(directory, 'package.json'), JSON.stringify({
+      version: '1.0.0', contributes: { localizations: [{ languageId: 'zh-cn', translations }] },
+    }))
+  }
+  writePack(pack, [{ id: 'vscode', path: './main.json' }])
+  writePack(supplement, [])
   const fresh = await withBundledChinese(undefined, 'zh-cn')
   assert.deepEqual(fresh['zh-cn'].translations, { vscode: path.join(fs.realpathSync(pack), 'main.json') })
-  translations.push({ id: 'Example.runtime', path: './runtime.json' })
-  writePack()
+  writePack(supplement, [{ id: 'Example.runtime', path: './runtime.json' }])
   const updated = await withBundledChinese(fresh, 'zh-cn')
   assert.notEqual(updated['zh-cn'].hash, fresh['zh-cn'].hash)
+  const runtime = path.join(fs.realpathSync(supplement), 'runtime.json')
+  assert.equal(updated['zh-cn'].translations['Example.runtime'], runtime)
   const cached = { 'zh-cn': { label: 'Chinese', translations: { vscode: 'old', user: 'extra' } }, 'fr': {} }
   assert.equal(await withBundledChinese(cached, 'en'), cached)
   const merged = await withBundledChinese(cached, 'zh-cn')
@@ -245,6 +253,17 @@ test('Chinese startup refreshes stale bundled paths without dropping extra trans
   assert.equal(merged['zh-cn'].label, 'Chinese')
   assert.deepEqual(merged['zh-cn'].translations, { ...updated['zh-cn'].translations, user: 'extra' })
   assert.equal(cached['zh-cn'].translations.vscode, 'old')
+
+  const userPack = path.join(app.path, 'installed.json')
+  fs.writeFileSync(userPack, '{}')
+  const upgraded = { 'zh-cn': {
+    extensions: [{ extensionIdentifier: { id: 'MS-CEINTL.vscode-language-pack-zh-hans' }, version: '1.1.0' }],
+    translations: { 'vscode': userPack, 'Example.runtime': 'stale' },
+  } }
+  const result = await withBundledChinese(upgraded, 'zh-cn')
+  assert.deepEqual(result['zh-cn'].translations, { 'vscode': userPack, 'Example.runtime': runtime })
+  fs.rmSync(userPack)
+  assert.deepEqual((await withBundledChinese(upgraded, 'zh-cn'))['zh-cn'].translations, updated['zh-cn'].translations)
 })
 
 test('both VSIX inputs install on every target with verified backends and executable permissions', () => {
@@ -371,7 +390,7 @@ test('product identity is isolated without losing licenses, remote downloads or 
   assert.equal(result.serverDataFolderName, '.ruyisdk-ide-server')
   assert.deepEqual(result.checksums, { file: 'hash' })
   assert.deepEqual(result.builtInExtensionsEnabledWithAutoUpdates,
-    ['existing', 'RuyiSDK.ruyisdk-vscode-extension',
+    ['existing', 'RuyiSDK.ruyisdk-vscode-extension', 'MS-CEINTL.vscode-language-pack-zh-hans',
       'llvm-vs-code-extensions.vscode-clangd', 'jeanp413.open-remote-ssh', 'saoudrizwan.claude-dev'])
   assert.deepEqual(result.defaultDisabledExtensions, [
     'kendryte747.canmv-vscode', 'ms-pyright.pyright', 'eclipse-cdt.cdt-gdb-vscode', 'jmwerk.sftpresso',

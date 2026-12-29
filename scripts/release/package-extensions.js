@@ -89,8 +89,7 @@ function extensionPatches(extension) {
 }
 
 function isPatched(extension) {
-  // An upstream pack update would drop the registrations added during packaging.
-  return extension.resource === 'zh-hans-language-pack' || extensionPatches(extension).length > 0
+  return extensionPatches(extension).length > 0
 }
 
 function extensionAsset(extension) {
@@ -180,20 +179,21 @@ function prepareExtensions() {
   }
 }
 
-// The extension host only looks up built-in runtime bundles through the language pack.
+// A separate contributor keeps our built-in translations when the stock pack is updated.
 function registerBundledTranslations(appRoot) {
   const extensions = path.join(appRoot, 'extensions')
-  const root = path.join(extensions, 'ms-ceintl.vscode-language-pack-zh-hans')
-  const file = path.join(root, 'package.json')
+  const root = path.join(extensions, 'ruyisdk-ide.language-pack-zh-cn')
   const read = name => JSON.parse(fs.readFileSync(name, 'utf8'))
-  const manifest = read(file)
-  const { translations } = manifest.contributes.localizations.find(entry => entry.languageId === 'zh-cn')
+  const stock = read(path.join(extensions, 'ms-ceintl.vscode-language-pack-zh-hans/package.json'))
+  const locale = stock.contributes.localizations.find(entry => entry.languageId === 'zh-cn')
+  const translations = []
+  fs.mkdirSync(path.join(root, 'translations'), { recursive: true })
 
   for (const name of fs.globSync('*/package.json', { cwd: extensions }).sort()) {
     const directory = path.join(extensions, path.dirname(name))
     const { publisher, name: extension, l10n } = read(path.join(extensions, name))
     const id = `${publisher}.${extension}`
-    if (!l10n || translations.some(entry => entry.id === id)) {
+    if (!l10n || locale.translations.some(entry => entry.id === id)) {
       continue
     }
     const bundle = path.resolve(directory, l10n, 'bundle.l10n.zh-cn.json')
@@ -210,7 +210,16 @@ function registerBundledTranslations(appRoot) {
     writeJson(path.join(root, relative), { contents })
     translations.push({ id, path: relative })
   }
-  writeJson(file, manifest)
+  writeJson(path.join(root, 'package.json'), {
+    publisher: 'ruyisdk-ide',
+    name: 'language-pack-zh-cn',
+    displayName: 'RuyiSDK IDE Simplified Chinese Translations',
+    version: config.releaseVersion,
+    private: true,
+    engines: { vscode: '^1.88.0' },
+    categories: ['Language Packs'],
+    contributes: { localizations: [{ ...locale, translations }] },
+  })
 }
 
 function installExtensions(appRoot, build, target, cache = path.join(ROOT, '.cache/extensions')) {

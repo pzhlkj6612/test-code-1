@@ -233,7 +233,7 @@ test('Chinese startup refreshes stale bundled paths without dropping extra trans
   }))
   writePack()
   const fresh = await withBundledChinese(undefined, 'zh-cn')
-  assert.deepEqual(fresh['zh-cn'].translations, { vscode: path.join(pack, 'main.json') })
+  assert.deepEqual(fresh['zh-cn'].translations, { vscode: path.join(fs.realpathSync(pack), 'main.json') })
   translations.push({ id: 'Example.runtime', path: './runtime.json' })
   writePack()
   const updated = await withBundledChinese(fresh, 'zh-cn')

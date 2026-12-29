@@ -27,11 +27,7 @@ function extensionDelta(previous, next) {
 }
 
 function activate(context) {
-  // Built-ins normally get translations from the IDE language pack, which omits this extension.
-  const fallback = !vscode.l10n.bundle && /^(zh-cn|zh-hans)$/i.test(vscode.env.language)
-    ? require('./l10n/bundle.l10n.zh-cn.json')
-    : undefined
-  const t = (message, ...args) => vscode.l10n.t(fallback?.[message] ?? message, ...args)
+  const { t } = vscode.l10n
   const status = vscode.window.createStatusBarItem('workspaceBoards', vscode.StatusBarAlignment.Left, 101)
   status.name = t('Workspace Boards')
   const getSelection = () => context.workspaceState.get(selectionKey, [])

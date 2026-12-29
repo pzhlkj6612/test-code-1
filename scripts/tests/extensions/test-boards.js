@@ -26,7 +26,6 @@ function fixture(selection = [], workspaceFolders = [{}], language = 'en') {
     dispose() {},
   }
   const api = {
-    env: { language },
     ThemeIcon: class {
       constructor(id) {
         this.id = id
@@ -70,17 +69,13 @@ function fixture(selection = [], workspaceFolders = [{}], language = 'en') {
       showErrorMessage: msg => f.events.push(['error', msg]),
     },
     l10n: { t: (text, ...values) => {
-      if (language === 'en') {
-        assert.ok(zh[text], `Missing translation: ${text}`)
-      }
-      return text.replace(/\{(\d+)\}/g, (_, index) => values[index])
+      assert.ok(zh[text], `Missing translation: ${text}`)
+      const message = language === 'en' ? text : zh[text]
+      return message.replace(/\{(\d+)\}/g, (_, index) => values[index])
     } },
   }
   const mod = { exports: {} }
   load(mod, (id) => {
-    if (id === './l10n/bundle.l10n.zh-cn.json') {
-      return zh
-    }
     assert.equal(id, 'vscode')
     return api
   })
@@ -115,7 +110,7 @@ test('standalone command has English and zh-cn manifest strings', () => {
   }
 })
 
-test('built-in boards use bundled Chinese when the language pack omits them', () => {
+test('board status uses Chinese translations from the extension host', () => {
   const f = fixture([], [], 'zh-cn')
   assert.match(f.status.text, /开发板：打开文件夹/)
   f.setFolders([{}])

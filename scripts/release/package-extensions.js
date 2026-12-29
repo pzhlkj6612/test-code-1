@@ -89,7 +89,8 @@ function extensionPatches(extension) {
 }
 
 function isPatched(extension) {
-  return extensionPatches(extension).length > 0
+  // An upstream pack update would drop the registrations added during packaging.
+  return extension.resource === 'zh-hans-language-pack' || extensionPatches(extension).length > 0
 }
 
 function extensionAsset(extension) {
@@ -179,6 +180,39 @@ function prepareExtensions() {
   }
 }
 
+// The extension host only looks up built-in runtime bundles through the language pack.
+function registerBundledTranslations(appRoot) {
+  const extensions = path.join(appRoot, 'extensions')
+  const root = path.join(extensions, 'ms-ceintl.vscode-language-pack-zh-hans')
+  const file = path.join(root, 'package.json')
+  const read = name => JSON.parse(fs.readFileSync(name, 'utf8'))
+  const manifest = read(file)
+  const { translations } = manifest.contributes.localizations.find(entry => entry.languageId === 'zh-cn')
+
+  for (const name of fs.globSync('*/package.json', { cwd: extensions }).sort()) {
+    const directory = path.join(extensions, path.dirname(name))
+    const { publisher, name: extension, l10n } = read(path.join(extensions, name))
+    const id = `${publisher}.${extension}`
+    if (!l10n || translations.some(entry => entry.id === id)) {
+      continue
+    }
+    const bundle = path.resolve(directory, l10n, 'bundle.l10n.zh-cn.json')
+    if (!bundle.startsWith(directory + path.sep) || !fs.existsSync(bundle)) {
+      continue
+    }
+    // Registering an ID also replaces the scanner's package.nls fallback.
+    const contents = { bundle: read(bundle) }
+    const nls = path.join(directory, 'package.nls.zh-cn.json')
+    if (fs.existsSync(nls)) {
+      contents.package = read(nls)
+    }
+    const relative = `./translations/${path.basename(directory)}.i18n.json`
+    writeJson(path.join(root, relative), { contents })
+    translations.push({ id, path: relative })
+  }
+  writeJson(file, manifest)
+}
+
 function installExtensions(appRoot, build, target, cache = path.join(ROOT, '.cache/extensions')) {
   for (const extension of validateExtensions()) {
     const name = extensionAsset(extension)
@@ -212,4 +246,5 @@ function installExtensions(appRoot, build, target, cache = path.join(ROOT, '.cac
 
 module.exports = {
   validateExtensions, defaultDisabledExtensions, patchSeries, isPatched, extensionAsset, verifyExtension, prepareExtensions, installExtensions,
+  registerBundledTranslations,
 }

@@ -11,7 +11,7 @@ const {
   archiveRoot, outputAsset, macExecutable, verifyArchitecture,
 } = require('./package-utils')
 const { run, sha256 } = require('./utils')
-const { installExtensions, isPatched } = require('./package-extensions')
+const { installExtensions, isPatched, registerBundledTranslations } = require('./package-extensions')
 const { installRuyi, overlay, rebrand } = require('./package-branding')
 const { generateIcons } = require('./generate-icons')
 const { createProgram, runCli } = require('./cli')
@@ -77,6 +77,7 @@ async function packageTarget(target) {
   generateIcons()
   overlay(appRoot, target)
   installExtensions(appRoot, build.path, target)
+  registerBundledTranslations(appRoot)
   installRuyi(appDir, target)
   rebrand(appDir, appRoot, target)
 

@@ -200,27 +200,52 @@ test('the Chinese supplement preserves exact IDs and manifest strings without ch
   fs.writeFileSync(path.join(stock, 'package.json'), original)
   const boards = path.join(extensions, 'ruyisdk-ide.workspace-boards')
   fs.cpSync(path.join(__dirname, '../../../extensions/boards'), boards, { recursive: true })
-  const extra = path.join(extensions, 'example.runtime')
-  fs.mkdirSync(path.join(extra, 'messages'), { recursive: true })
-  fs.writeFileSync(path.join(extra, 'package.json'), JSON.stringify({ publisher: 'Example', name: 'runtime', l10n: './messages' }))
-  fs.writeFileSync(path.join(extra, 'messages/bundle.l10n.zh-cn.json'), JSON.stringify({ Build: 'translated' }))
+  const addSource = (publisher, name, terms) => {
+    const directory = path.join(extensions, `${publisher}.${name}`.toLowerCase())
+    fs.mkdirSync(path.join(directory, 'messages'), { recursive: true })
+    fs.writeFileSync(path.join(directory, 'package.json'), JSON.stringify({ publisher, name, version: '1.2.3', l10n: './messages' }))
+    fs.writeFileSync(path.join(directory, 'messages/bundle.l10n.zh-cn.json'), JSON.stringify({ Build: 'translated' }))
+    fs.writeFileSync(path.join(directory, 'LICENSE.txt'), terms)
+    return directory
+  }
+  addSource('RuyiSDK', 'ruyisdk-vscode-extension', 'Apache license text')
+  const canmv = addSource('kendryte747', 'canmv-vscode', 'BSD copyright, conditions and disclaimer')
 
   registerBundledTranslations(app.path)
   registerBundledTranslations(app.path)
   assert.equal(fs.readFileSync(path.join(stock, 'package.json'), 'utf8'), original)
   const manifest = require(path.join(pack, 'package.json'))
   assert.equal(`${manifest.publisher}.${manifest.name}`, path.basename(pack))
+  assert.equal(manifest.license, 'SEE LICENSE IN LICENSE.txt')
+  assert.match(manifest.description, /copied from bundled extensions/)
+  const notice = fs.readFileSync(path.join(pack, 'NOTICE.txt'), 'utf8')
+  const terms = fs.readFileSync(path.join(pack, 'LICENSE.txt'), 'utf8')
+  assert.ok(fs.readFileSync(path.join(pack, 'README.md'), 'utf8').includes(notice))
+  assert.match(notice, /`kendryte747.canmv-vscode` 1.2.3 \(BSD-2-Clause\)/)
+  assert.match(notice, /Canaan Bright Sight/)
+  assert.match(notice, /Pylance with Pyright/)
+  assert.match(notice, /`RuyiSDK.ruyisdk-vscode-extension` 1.2.3 \(Apache-2.0\)/)
+  assert.match(notice, /`ruyisdk-ide.workspace-boards` .*\(Apache-2.0\)/)
+  assert.ok(notice.includes('messages/bundle.l10n.zh-cn.json'))
+  assert.ok(notice.includes('package.nls.zh-cn.json'))
+  assert.ok(terms.includes('BSD copyright, conditions and disclaimer'))
+  assert.equal(terms.match(/Apache license text/g).length, 1)
   const [locale] = manifest.contributes.localizations
   assert.equal(locale.languageId, 'zh-cn')
-  assert.equal(locale.translations.length, 2)
-  const [runtime, board] = locale.translations
-  assert.equal(runtime.id, 'Example.runtime')
+  assert.equal(locale.translations.length, 3)
+  const [, board, runtime] = locale.translations
+  assert.equal(runtime.id, 'RuyiSDK.ruyisdk-vscode-extension')
   assert.deepEqual(require(path.join(pack, runtime.path)).contents, { bundle: { Build: 'translated' } })
   assert.equal(board.id, 'ruyisdk-ide.workspace-boards')
   assert.deepEqual(require(path.join(pack, board.path)).contents, {
     package: require(path.join(boards, 'package.nls.zh-cn.json')),
     bundle: require(path.join(boards, 'l10n/bundle.l10n.zh-cn.json')),
   })
+
+  fs.writeFileSync(path.join(canmv, 'LICENSE.txt'), '')
+  assert.throws(() => registerBundledTranslations(app.path), /Empty translation license for kendryte747/)
+  addSource('Example', 'runtime', 'Unknown terms')
+  assert.throws(() => registerBundledTranslations(app.path), /Review translation licensing for Example.runtime/)
 })
 
 test('Chinese startup refreshes stale bundled paths without dropping extra translations or locales', async () => {

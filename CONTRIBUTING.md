@@ -62,6 +62,12 @@ Download packages from GitHub Releases when available; IDE updates are manual. m
 
 The [CI workflow](.github/workflows/ci.yml) uploads packages and their SHA-256 checksums as workflow artifacts.
 
+### Chinese translation credits
+
+`registerBundledTranslations()` in [package-extensions.js](scripts/release/package-extensions.js) copies the bundled extensions' Simplified Chinese strings into a separate language pack, leaving the upstream editor pack unchanged. Packaging appends source credits to the [extension README](extensions/language-pack-zh-cn/README.md) and ships `NOTICE.txt` and `LICENSE.txt` with the supplement.
+
+Before adding or updating a translation source, check its redistribution terms, copyright and notice files, and any local edits. Update `translationSources` and the packaging tests accordingly. CanMV's license is in its extension `LICENSE`, not its manifest. Our Pyright patch also changes its Chinese runtime strings.
+
 ### Publishing a release
 
 Releases are manual; pushes and pull requests never publish.

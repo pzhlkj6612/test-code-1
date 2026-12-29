@@ -179,6 +179,23 @@ function prepareExtensions() {
   }
 }
 
+// Review redistribution terms before copying translations from another extension.
+const translationSources = {
+  'RuyiSDK.ruyisdk-vscode-extension': {
+    name: 'RuyiSDK', license: 'Apache-2.0',
+    url: 'https://github.com/ruyisdk/ruyisdk-vscode-extension',
+  },
+  'ruyisdk-ide.workspace-boards': {
+    name: 'Workspace Boards', license: 'Apache-2.0',
+    url: 'https://github.com/ruyisdk/ruyisdk-ide/tree/HEAD/extensions/boards',
+  },
+  'kendryte747.canmv-vscode': {
+    name: 'CanMV', license: 'BSD-2-Clause',
+    url: `https://github.com/kendryte/canmv-vscode-extension/tree/${resourceById('canmv-source').commit}/extension`,
+    note: 'Copyright (c) 2026, Canaan Bright Sight Co., Ltd. RuyiSDK IDE replaced Pylance with Pyright in four runtime messages.',
+  },
+}
+
 // A separate contributor keeps our built-in translations when the stock pack is updated.
 function registerBundledTranslations(appRoot) {
   const extensions = path.join(appRoot, 'extensions')
@@ -187,11 +204,13 @@ function registerBundledTranslations(appRoot) {
   const stock = read(path.join(extensions, 'ms-ceintl.vscode-language-pack-zh-hans/package.json'))
   const locale = stock.contributes.localizations.find(entry => entry.languageId === 'zh-cn')
   const translations = []
+  const credits = []
+  const licenses = new Set()
   fs.mkdirSync(path.join(root, 'translations'), { recursive: true })
 
   for (const name of fs.globSync('*/package.json', { cwd: extensions }).sort()) {
     const directory = path.join(extensions, path.dirname(name))
-    const { publisher, name: extension, l10n } = read(path.join(extensions, name))
+    const { publisher, name: extension, version, l10n, license } = read(path.join(extensions, name))
     const id = `${publisher}.${extension}`
     if (!l10n || locale.translations.some(entry => entry.id === id)) {
       continue
@@ -200,6 +219,19 @@ function registerBundledTranslations(appRoot) {
     if (!bundle.startsWith(directory + path.sep) || !fs.existsSync(bundle)) {
       continue
     }
+    const source = translationSources[id]
+    if (!source || (license && license !== source.license)) {
+      throw new Error(`Review translation licensing for ${id} before packaging`)
+    }
+    // Workspace Boards uses the same Apache-2.0 text as the RuyiSDK VSIX.
+    const licenseDir = id === 'ruyisdk-ide.workspace-boards'
+      ? path.join(extensions, 'ruyisdk.ruyisdk-vscode-extension')
+      : directory
+    const text = fs.readFileSync(path.join(licenseDir, 'LICENSE.txt'), 'utf8')
+    if (!text.trim()) {
+      throw new Error(`Empty translation license for ${id}`)
+    }
+    licenses.add(`${source.license}\n\n${text}`)
     // Registering an ID also replaces the scanner's package.nls fallback.
     const contents = { bundle: read(bundle) }
     const nls = path.join(directory, 'package.nls.zh-cn.json')
@@ -207,13 +239,31 @@ function registerBundledTranslations(appRoot) {
       contents.package = read(nls)
     }
     const relative = `./translations/${path.basename(directory)}.i18n.json`
+    const files = [path.relative(directory, bundle).split(path.sep).join('/')]
+    if (contents.package) {
+      files.push('package.nls.zh-cn.json')
+    }
+    credits.push([
+      `### [${source.name}](${source.url})`,
+      `\`${id}\` ${version} (${source.license})`, source.note,
+      `Source files: ${files.map(file => `\`${file}\``).join(', ')}.`,
+      `Repackaged as \`${relative}\`.`,
+    ].filter(Boolean).join('\n\n'))
     writeJson(path.join(root, relative), { contents })
     translations.push({ id, path: relative })
   }
+  const readme = fs.readFileSync(path.join(ROOT, 'extensions/language-pack-zh-cn/README.md'), 'utf8')
+  const notice = credits.join('\n\n') + '\n'
+  fs.writeFileSync(path.join(root, 'README.md'), `${readme}\n${notice}`)
+  fs.writeFileSync(path.join(root, 'NOTICE.txt'), notice)
+  const terms = [...licenses].join('\n\n')
+  fs.writeFileSync(path.join(root, 'LICENSE.txt'), `See NOTICE.txt for the license of each translation source.\n\n${terms}`)
   writeJson(path.join(root, 'package.json'), {
     publisher: 'ruyisdk-ide',
     name: 'language-pack-zh-cn',
     displayName: 'RuyiSDK IDE Simplified Chinese Translations',
+    description: 'Provides Simplified Chinese translations copied from bundled extensions at build time. See Details for sources, changes and licenses.',
+    license: 'SEE LICENSE IN LICENSE.txt',
     version: config.releaseVersion,
     private: true,
     engines: { vscode: '^1.88.0' },

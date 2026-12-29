@@ -99,6 +99,8 @@ ${bundledExtensions}
 ${bundledRuyi}The startup editor default is none; user settings still override it.
 Editor auto-updates are disabled; install new RuyiSDK IDE releases manually.
 Upstream licenses and third-party notices are retained.
+The Simplified Chinese supplement copies translations from bundled extensions.
+See extensions/ruyisdk-ide.language-pack-zh-cn/ under the editor's app directory for NOTICE.txt and LICENSE.txt.
 ${macOSNotice}`
   fs.writeFileSync(path.join(extracted, 'README-ruyisdk-ide-overlay.txt'), readme)
 
